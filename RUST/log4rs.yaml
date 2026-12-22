@@ -1,0 +1,30 @@
+refresh_rate: 30 seconds # 配置刷新间隔
+appenders:
+  stdout:
+    kind: console
+  file:
+    kind: rolling_file
+    path: "logs/app.log"
+    policy:
+      kind: compound # 复合策略（大小+时间）
+      trigger:
+        kind: size
+        limit: 10 mb
+      roller:
+        kind: fixed_window
+        base: 1
+        count: 5
+        pattern: "logs/test.{}.log"
+    encoder:
+      kind: pattern
+      pattern: "{d(%Y-%m-%d %H:%M:%S)} [{l}] {m}{n}" # 格式：时间+级别+内容
+root:
+  level: info
+  appenders:
+    - file
+loggers:
+  app::database:
+    level: debug
+    appenders:
+      - file
+    additive: false # 不继承root的appender

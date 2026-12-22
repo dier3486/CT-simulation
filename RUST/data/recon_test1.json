@@ -1,0 +1,17 @@
+{
+"configure": {
+	"path": {
+		"corr": "E:\\DigitalBay\\WuYing\\Data\\20250306\\cali",
+		"system": ".\\\\"
+		},
+	"recon": [{
+		"IOstandard": "E:\\DigitalBay\\WuYing\\IOstandard\\",
+		"outputpath": "original",
+		"system": "$system\\configure\\reconsystem.json"
+        }, {
+		"IOstandard": "E:\\DigitalBay\\WuYing\\IOstandard\\",
+		"outputpath": "original",
+		"system": "$system\\configure\\reconsystem2.json"
+        }]
+	}
+}
