@@ -263,6 +263,7 @@ end
 
         % to sleep
         switch status.jobdone
+            
             case {1, 3, 4, 5}
                 % go to sleep
                 status.pipeline.(status.nodename).sleeping = true;
@@ -283,7 +284,7 @@ end
             if strcmpi(prevnode, 'NULL') || status.pipeline.(prevnode).jobdone == 6
                 % 3+6 means stucked
                 status.jobdone = 0;
-                status.errorcode = 109;
+                status.errorcode = 209;
                 status.errormsg = 'pipeline stucked!';
             end
         end

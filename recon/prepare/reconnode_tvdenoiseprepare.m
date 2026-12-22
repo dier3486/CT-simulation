@@ -31,15 +31,6 @@ else
     end
 end
 
-% default denoise parameters
-if prmflow.pipe.(nodename).pipeline.CUDAonoff
-    % tmply
-    nodeprm.DIM = "2D";
-    nodeprm.MaxIter = 1;
-else
-
-end
-
 % TV opstions
 defaultTVopts = TVoptions();
 nodeTVopts = rmfield(nodeprm, setdiff(fieldnames(nodeprm), fieldnames(defaultTVopts)));
@@ -95,13 +86,15 @@ end
 % CUDA on/off
 if prmflow.pipe.(nodename).pipeline.CUDAonoff
     % call cuda
-    [dataflow, prmflow, status] = cudatvdenpiseprepare(dataflow, prmflow, status);
+    if strcmpi(prmflow.image.TVopts.DIM, '2D')
+        [dataflow, prmflow, status] = cudatvdenpiseprepare(dataflow, prmflow, status);
+    else
+        warning('The CUDA TV denoise function only support 2D-TV yet.');
+        prmflow.pipe.(nodename).pipeline.CUDAonoff = false;
+    end
 end
-
 
 % status
 status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
 
 end

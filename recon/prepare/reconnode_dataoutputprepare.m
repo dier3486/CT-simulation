@@ -128,7 +128,7 @@ for ifile = 1 : Noutput
             prmflow.pipe.(nodename).OutputObject(ifile).fileext = corrext;
             prmflow.pipe.(nodename).OutputObject(ifile).fileversion = fileversion;
             % format configure
-            prmflow.pipe.(nodename).OutputObject(ifile).formatcfg = readcfgfile(cfgmatchrule(filename, prmflow.IOstandard));
+            prmflow.pipe.(nodename).OutputObject(ifile).formatcfg = getformatcfg(filename, prmflow.IOstandard);
             % object name
             prmflow.pipe.(nodename).OutputObject(ifile).name = [lower(obj_ifile) 'corr'];
         case 'dataflow'
@@ -146,8 +146,7 @@ for ifile = 1 : Noutput
                     prmflow.pipe.(nodename).OutputObject(ifile).fileext = '.bin';
                     prmflow.pipe.(nodename).OutputObject(ifile).fileversion = fileversion;
                     % format configure
-                    prmflow.pipe.(nodename).OutputObject(ifile).formatcfg = ...
-                        readcfgfile(cfgmatchrule(filename, prmflow.IOstandard));
+                    prmflow.pipe.(nodename).OutputObject(ifile).formatcfg = getformatcfg(filename, prmflow.IOstandard);
                     prmflow.pipe.(nodename).OutputObject(ifile).name = ['dataflow_', member];
                 otherwise
                     % to same the dataflow or dataflow.(member) to .mat
@@ -190,8 +189,6 @@ end
 
 % status
 status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
 
 end
 

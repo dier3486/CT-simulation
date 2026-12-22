@@ -70,6 +70,7 @@ for ifield = 1: length(sfields)
             % cell is not in supports
             bincfg.(field_ii).number = 0;
             bincfg.(field_ii).size = 0;
+            % I will employ a cell support as a repeat field
             continue;
         otherwise
             bincfg.(field_ii).number = length(s_ii(:));

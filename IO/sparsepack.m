@@ -32,14 +32,13 @@ if filereading
         bincfg.number = 1;
 %         orgoffest = bincfg.offset;
         [S0, bincfg] = recursesparse(struct(), data, bincfg);
-%         packagesize = bincfg.size;
         bincfg.number = orgnumber;
         % filelength
         filelength = datasize / bincfg.size;
         if ~isfield(bincfg, 'filelength') || isavail(bincfg.filelength)
             bincfg.filelength = filelength;
         end
-%         bincfg.size = packagesize;
+        % check bincfg.number (orgnumber)
         if ~isavail(bincfg.number) || bincfg.number > (filelength - skip)
             bincfg.number = filelength - skip;
         end
@@ -103,6 +102,7 @@ if bincfg.number > 0
 else
     S = reshape(struct([]), 1, 0);
 end
+1;
 % recurse sparse
 [S, ~] = recursesparse(S, data, bincfg);
 % else
@@ -125,7 +125,7 @@ if nargin<5
     datanumber = bincfg.number;
 end
 if nargin<7
-    Sorig = S;
+    Sorig = S(1, :);
     flag_sorig = true;
 else
     flag_sorig = false;
@@ -149,6 +149,7 @@ cfgfields = fieldnames(bincfg);
 [repS, numS] = size(S);
 % offset
 offsetshift = offsetshift + bincfg.offset;
+
 for ii = 1:repS
     offsetcount = 0;
     for ifield = 1:length(cfgfields)
@@ -157,52 +158,94 @@ for ii = 1:repS
         if ~isstruct(cfg_ii)
             continue
         end
+        % repeat
+        if isscalar(cfg_ii) && isfield(cfg_ii, 'repeat')
+            cfg_ii_repeat = decodenumber(cfg_ii.repeat, S(ii, :), Sprev, Sorig);
+            if isnumeric(cfg_ii_repeat) && cfg_ii_repeat > 0
+                % kill the cfg_ii.repeat
+                cfg_ii = rmfield(cfg_ii, 'repeat');
+                % and repeat it by cfg_ii_repeat
+                cfg_ii = repmat(cfg_ii, 1, cfg_ii_repeat);
+            end
+        end
         % numbers
-%         cfg_ii.size = decodenumber(S(ii, :), cfg_ii.size, Sprev);
-        cfg_ii.size = decodenumber(cfg_ii.size, Sorig, Sprev);
-        cfg_ii.number = decodenumber(cfg_ii.number, Sorig, Sprev);
-        cfg_ii.offset = decodenumber(cfg_ii.offset, Sorig, Sprev);
-        fieldsize = cfg_ii.size * cfg_ii.number;
-        if ~isavail(cfg_ii.offset)
-            cfg_ii.offset = offsetcount;
+        for jj = 1:length(cfg_ii)
+            cfg_ii(jj).size = decodenumber(cfg_ii(jj).size, S(ii, :), Sprev, Sorig);
+            cfg_ii(jj).number = decodenumber(cfg_ii(jj).number, S(ii, :), Sprev, Sorig);
+            cfg_ii(jj).offset = decodenumber(cfg_ii(jj).offset, S(ii, :), Sprev, Sorig);
+            if isempty(cfg_ii(jj).size) 
+                cfg_ii(jj).size = nan; 
+            end
+            if isempty(cfg_ii(jj).number) 
+                cfg_ii(jj).number = nan; 
+            end
+        end
+        fieldsize = [cfg_ii.size] .* [cfg_ii.number];
+        if ~isavail(cfg_ii(1).offset)
+            cfg_ii(1).offset = offsetcount;
         else
-            offsetcount = cfg_ii.offset;
+            offsetcount = cfg_ii(1).offset;
         end
         % class
-        class_ii = lower(cfg_ii.class);
+        class_ii = lower(cfg_ii(1).class);
         if classsize(class_ii)==0 && ~strcmp(class_ii, 'struct')
 %             class_ii = decodenumber(S(ii, :), class_ii);
-            class_ii = decodenumber(class_ii, Sorig, Sprev);
+            class_ii = decodenumber(class_ii, S(ii, :), Sprev, Sorig);
+            [cfg_ii.class] = deal(class_ii);
         end
-        cfg_ii.class = class_ii;
+        % [cfg_ii.class] = deal(class_ii);
+
         % empty data?
-        if cfg_ii.number<=0
+        if all([cfg_ii.number] <= 0)
             [S(ii, :).(field_ii)] = deal(typecast([], class_ii));
             % to returen bincfg
-            if ii == 1
+            if ii == 1 && isscalar(bincfg)
                 bincfg.(field_ii) = cfg_ii;
-                bincfg.(field_ii).class(1) = upper(bincfg.(field_ii).class(1));
+                % bincfg.(field_ii).class(1) = upper(bincfg.(field_ii).class(1));
+            else
+                bincfg(ii).(field_ii) = cfg_ii;
+                % bincfg(ii).(field_ii).class(1) = upper(bincfg.(field_ii).class(1));
             end
             continue
         end
         switch class_ii
             case 'struct'
                 % a sub-struct to recurse
-                Srec = struct();
-                Srec(cfg_ii.number, numS) = struct();
-%                 Srec = recrusesparse(Srec, data, cfg_ii, offsetshift, S(ii, :));
-                [Srec, cfg_ii] = recursesparse(Srec, data, cfg_ii, offsetshift, datasize, datanumber, Sorig, S);
-                % fieldsize
-                if ~isavail(fieldsize)
-                    fieldsize = cfg_ii.size * cfg_ii.number;
+                for jj = 1 : length(cfg_ii)
+                    if numS > 0
+                        Srec = struct();
+                        Srec(cfg_ii(jj).number, numS) = struct();
+                    else
+                        Srec = reshape(struct([]), cfg_ii(jj).number, 0);
+                    end
+                    % offset fool-proofing
+                    if ~isavail(cfg_ii(jj).offset) || (jj > 1 && cfg_ii(jj).offset <= cfg_ii(jj-1).offset)
+                        cfg_ii(jj).offset = cfg_ii(jj-1).offset + fieldsize(jj - 1);
+                    end
+                    %  recurse
+                    [Srec, cfg_ii(jj)] = recursesparse(Srec, data, cfg_ii(jj), offsetshift, ...
+                        datasize, datanumber, Sorig, S(ii, :));
+                    % fieldsize
+                    if isempty(fieldsize) || ~isavail(fieldsize(jj))
+                        fieldsize(jj) = cfg_ii(jj).size * cfg_ii(jj).number;
+                    end
+                    
+                    % multi-assigning (row first) with cell
+                    cellSrec = mat2cell(Srec, cfg_ii.number, ones(numS,1));
+                    % multi-assigning (column first) with cell
+                    % cellSrec = mat2cell(Srec.', ones(numS,1), cfg_ii.number);
+                    if jj == 1
+                        [S(ii, :).(field_ii)] = cellSrec{:};
+                    else
+                        [S(ii, :).(field_ii)(jj)] = cellSrec{:};
+                        % if it is failed in that cating we shall employ a cell
+                    end
                 end
-                % multi-assigning (row first) with cell
-                cellSrec = mat2cell(Srec, cfg_ii.number, ones(numS,1));
-                % multi-assigning (column first) with cell
-                % cellSrec = mat2cell(Srec.', ones(numS,1), cfg_ii.number);
-                [S(ii, :).(field_ii)] = cellSrec{:};
+                1;
             case 'cell'
                 % TBC
+                % We will employ a cell to catch the repeating fields which can not be cated in one struct.
+                % Though matlab is so tolerance in catting different structs togather but a cell might be more robust.
                 1;
             otherwise
                 % sparse a variable (or array) in class 'double', 'single',
@@ -225,6 +268,7 @@ for ii = 1:repS
                     % complex
                     fielddata = complex(fielddata(1:2:end), fielddata(2:2:end));
                 end
+                debug_a = reshape(fielddata, cfg_ii.number, []);
                 fielddata = reshape(fielddata, cfg_ii.number, []);
                 % multi-assigning (row first) with cell
                 celldata = mat2cell(fielddata, cfg_ii.number, ones(numS,1));
@@ -232,13 +276,17 @@ for ii = 1:repS
                 % celldata = mat2cell(fielddata.', ones(numS,1), cfg_ii.number);
                 [S(ii, :).(field_ii)] = celldata{:};
                 % I know what I did is [a, b, c] = x{:} where x={a, b, c}
+                1;
         end
-        offsetcount = offsetcount + fieldsize;
+        offsetcount = offsetcount + sum(fieldsize);
         
         % to returen bincfg
-        if ii == 1
+        if ii == 1 % && isscalar(bincfg)
             bincfg.(field_ii) = cfg_ii;
-            bincfg.(field_ii).class(1) = upper(bincfg.(field_ii).class(1));
+            % bincfg.(field_ii).class(1) = upper(bincfg.(field_ii).class(1));
+        else
+            % bincfg(ii).(field_ii) = cfg_ii;
+            % % bincfg.(field_ii)(ii).class(1) = upper(bincfg.(field_ii).class(1));
         end
 
         if flag_sorig
@@ -252,7 +300,8 @@ for ii = 1:repS
     if ii == 1 && ~isavail(bincfg.size)
         bincfg.size = offsetcount;
     end
-    offsetshift = offsetshift + offsetcount;
+    % offsetshift = offsetshift + offsetcount;
+    offsetshift = offsetshift + bincfg.size;
 end
 
 end

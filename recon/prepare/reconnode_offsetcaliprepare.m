@@ -32,7 +32,7 @@ end
 Npixel = prmflow.raw.Npixel;
 Nslice = prmflow.raw.Nslice;
 dataflow.buffer.(nodename).Nview = 0;
-dataflow.buffer.(nodename).miu = zeros(Npixel*Nslice,1, 'single');
+dataflow.buffer.(nodename).main = zeros(Npixel*Nslice,1, 'single');
 dataflow.buffer.(nodename).variance = zeros(Npixel*Nslice,1, 'single');
 
 end

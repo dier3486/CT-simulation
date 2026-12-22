@@ -182,6 +182,7 @@ if pipeline_onoff
     % ask circulte
     if strcmpi(scan, 'axial')
         prmflow.pipe.(nodename).pipeline.nextcirculte = true;
+        prmflow.pipe.(nodename).pipeline.nextpoolsize = double(prmflow.recon.Nviewprot);
     end
     
     % default GPU on
@@ -205,8 +206,7 @@ end
 
 % status
 status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
+
 end
 
 

@@ -154,6 +154,4 @@ if status.jobdone==1 && nodeprm.clearafterreload
     dataflow = rmfield(dataflow, reloadfields);
 end
 
-status.errorcode = 0;
-status.errormsg = [];
 end

@@ -19,7 +19,7 @@ end
 
 if nargin<5
     % default tube corr
-    tubecorr = fullfile(mypath, '\tube\tube_spectrumdata2_v1.0.corr');
+    tubecorr = fullfile(mypath, '\tube\tube_spectrumdata_60-160_v1.0.corr');
 end
 
 tube = loaddata(tubecorr);

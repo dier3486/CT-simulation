@@ -138,17 +138,17 @@ end
             end
             
         else % pipeline off
+            rawout = [];
+            rawhead = struct();
             if nodeprm.overshots
                 dataOut.rawdata = rawdatacumsum([], dataIn.rawdata(:, 1+nodeprm.viewskip : end), Nnomi);
                 Nview = size(dataIn.rawdata, 2) - nodeprm.viewskip;
                 Nsum = ones(1, Nnomi) .* floor(Nview/Nnomi);
                 Nsum(1 : mod(Nview, Nnomi)) = Nsum(1 : mod(Nview, Nnomi)) + 1;
-                dataOut.rawdata = dataOut.rawdata./Nsum;
-                dataOut.rawhead = meanskiphead(dataOut.rawhead, dataIn.rawhead, 1:Nnomi, (1:Nnomi)+nodeprm.viewskip);
+                rawout = dataOut.rawdata./Nsum;
+                rawhead = meanskiphead(rawhead, dataIn.rawhead, 1:Nnomi, (1:Nnomi)+nodeprm.viewskip);
             else
                 viewpershot = nodeprm.viewpershotbefore;
-                rawout = [];
-                rawhead = struct();
                 for ishot = 1 : Nshot
                     shotindex = nodeprm.startshotbefore + ishot - 1;
                     % index in 
@@ -165,9 +165,9 @@ end
                     index_out_head = (1:Nnomi) + Nnomi * (ishot-1);
                     rawhead = meanskiphead(rawhead, dataIn.rawhead, index_out_head, index_in_head);
                 end
-                dataOut.rawdata = rawout;
-                dataOut.rawhead = rawhead;
             end
+            dataOut.rawdata = rawout;
+            dataOut.rawhead = rawhead;
 
             status.jobdone = true;
         end

@@ -64,13 +64,17 @@ if isfield(prmflow, 'protocol')
     % recount shotnum
     prmraw.Nshot = min(prmraw.endshot-prmraw.startshot+1, prmraw.Nshot);
     % viewpershot, the protocol.viewnumber is(are) the view-number per shot, but not the total number of the views.
-    if length(prmflow.protocol.viewnumber) == 1 
+    if isscalar(prmflow.protocol.viewnumber) 
         if ~isinf(prmflow.protocol.shotnumber)
             prmraw.viewpershot = repmat(prmflow.protocol.viewnumber, 1, prmraw.Nshot);
         else
             prmraw.viewpershot = prmflow.protocol.viewnumber;
         end
-        startview0 = prmflow.protocol.viewnumber * (prmraw.startshot-1);
+        if prmraw.startshot == 1
+            startview0 = 0;
+        else
+            startview0 = prmflow.protocol.viewnumber * (prmraw.startshot-1);
+        end
     else
         prmraw.viewpershot = prmflow.protocol.viewnumber(prmraw.startshot : end);
         startview0 = sum(prmflow.protocol.viewnumber(1 : prmraw.startshot-1));
@@ -92,6 +96,13 @@ if isfield(prmflow, 'protocol')
     end
     % filereadpoint (to be saved in buffer)
     filereadpoint = startview0 + prmraw.startview;
+    % nan viewnumber?
+    if isnan(prmflow.protocol.viewnumber)
+        % check the size of rawdata file
+        fileviewsize = checksize(prmflow.protocol.rawdata, prmflow.IOstandard);
+        prmraw.viewnumber = fileviewsize - prmflow.protocol.startview + 1;
+        prmraw.viewpershot = fileviewsize / prmraw.Nshot;
+    end
     % datablock onoff
     if pipeline_onoff && ~isempty(prmflow.protocol.datablock)
         prmraw.datablock_onoff = true;
@@ -285,7 +296,5 @@ prmflow.prepare = prmflow.raw;
 
 % status
 status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
 
 end

@@ -57,7 +57,8 @@ else
     focalposition = reshape(det_corr.focalposition, [], 3);
     detector.normvector = focalposition(1, :) - detector.position;
     detector.normvector(:, 3) = 0;
-    detector.normvector = normr(detector.normvector);
+    % detector.normvector = normr(detector.normvector);
+    detector.normvector = normalize(detector.normvector, 2, "norm", 2);
 end
 
 % edgelength & pixel area
@@ -118,7 +119,8 @@ if isfield(det_corr, 'nVasg') && ~isempty(det_corr.nVasg)
 else
     % default vector, direct to focal spot
     focalposition = reshape(det_corr.focalposition, [], 3);
-    detector.nVasg = normr(focalposition(1, :) - detector.position);
+    % detector.nVasg = normr(focalposition(1, :) - detector.position);
+    detector.nVasg = normalize(focalposition(1, :) - detector.position, 2, "norm", 2);
 end
 
 end

@@ -10,8 +10,10 @@ end
 ASGdata.nVedgex = detector.nVedgex;
 ASGdata.nVedgez = detector.nVedgez;
 
-ASGdata.nASGplx = normr(cross(detector.nVasg, detector.nVedgez));
-ASGdata.nASGplz = normr(cross(detector.nVasg, detector.nVedgex));
+% ASGdata.nASGplx = normr(cross(detector.nVasg, detector.nVedgez));
+% ASGdata.nASGplz = normr(cross(detector.nVasg, detector.nVedgex));
+ASGdata.nASGplx = normalize(cross(detector.nVasg, detector.nVedgez), 2, "norm", 2);
+ASGdata.nASGplz = normalize(cross(detector.nVasg, detector.nVedgex), 2, "norm", 2);
 
 ASGdata.normvector = detector.normvector;
 ASGdata.ASGheight = detector.ASGheight(:)';

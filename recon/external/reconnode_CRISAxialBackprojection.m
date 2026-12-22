@@ -101,6 +101,5 @@ dataflow.image = imagereorder(dataflow.image, Nslice, reorderflag);
 %% done
 % status
 status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
+
 end

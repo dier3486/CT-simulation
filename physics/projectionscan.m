@@ -233,7 +233,8 @@ else
     Vx = zeros(size(detector.normvector));
     Vx(:, 1) = detector.normvector(:, 2);
     Vx(:, 2) = -detector.normvector(:, 1);
-    Vx = normr(Vx);
+    % Vx = normr(Vx);
+    Vx = normalize(Vx, 2, "norm", 2);
 end
 % z
 if isfield(detector, 'nVedgez')

@@ -23,11 +23,6 @@ nodeprm = prmflow.pipe.(nodename);
 % pipeline_onoff
 pipeline_onoff = status.pipeline.(nodename).pipeline_onoff;
 
-% status ini
-status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
-
 % scan
 scan = lower(prmflow.protocol.scan);
 % recon method
@@ -129,7 +124,7 @@ end
 % private buffer
 dataflow.buffer.(nodename) = struct();
 % set initial ishot
-if strcmpi(scan, 'axial')
+if strcmpi(prmflow.recon.method, 'axial3d')
     dataflow.buffer.(nodename).ishot = 0;
 else
     dataflow.buffer.(nodename).ishot = 1;
@@ -169,20 +164,21 @@ if pipeline_onoff
     % skip the normal priostep!
     prmflow.pipe.(nodename).pipeline.priostep = false;
     % We have a special priostep for BP
+    
+    % currpoolsize (need not)
+    % if isavail(prmflow.pipe.(nodename).pipeline.currpoolsize) && prmflow.pipe.(nodename).pipeline.currpoolsize > 0
+    %     currpoolsize = prmflow.pipe.(nodename).pipeline.currpoolsize;
+    % else
+    %     currpoolsize = max(prmflow.system.defaultrawpoolsize, prmflow.pipe.(nodename).pipeline.inputmaxlimit);
+    % end
+    % dataflow.pipepool.(nodename).poolsize = currpoolsize;
 
-    % poolsize and poolsize ask
-    if isavail(prmflow.pipe.(nodename).pipeline.currpoolsize) && prmflow.pipe.(nodename).pipeline.currpoolsize > 0
-        currpoolsize = prmflow.pipe.(nodename).pipeline.currpoolsize;
-    else
-        currpoolsize = max(prmflow.system.defaultrawpoolsize, prmflow.pipe.(nodename).pipeline.inputmaxlimit);
-    end
+    % poolsize asking
     if isavail(prmflow.pipe.(nodename).pipeline.nextpoolsize) && prmflow.pipe.(nodename).pipeline.nextpoolsize > 0
-        nextpoolsize = prmflow.pipe.(nodename).pipeline.nextpoolsize;
-    else
-        nextpoolsize = max(prmflow.system.defaultimagepoolsize, prmflow.pipe.(nodename).pipeline.outputmaxlimit);
+        prmflow.pipe.(nodename).pipeline.nextpoolsize = prmflow.pipe.(nodename).pipeline.nextpoolsize;
+    elseif prmflow.pipe.(nodename).pipeline.outputmaxlimit > prmflow.system.defaultimagepoolsize
+        prmflow.pipe.(nodename).pipeline.nextpoolsize = prmflow.pipe.(nodename).pipeline.outputmaxlimit;
     end
-    dataflow.pipepool.(nodename).poolsize = currpoolsize;
-    prmflow.pipe.(nodename).pipeline.nextpoolsize = nextpoolsize;
 
     % ask objecttype and datasize for next node
     prmflow.pipe.(nodename).pipeline.nextobjecttype = 'image';

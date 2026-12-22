@@ -75,7 +75,12 @@ end
         Nshot = prmflow.raw.Nshot;
         Nviewpershot = prmflow.raw.viewpershot(1);
         Nviewprot = prmflow.raw.Nviewprot;
-        Nmulti = Nviewpershot/Nviewprot;
+        if isavail(Nviewprot)
+            Nmulti = Nviewpershot/Nviewprot;
+        else
+            % for static scan 
+            Nmulti = 1;
+        end
         angulationcode = prmflow.system.angulationcode;
         angulationzero = prmflow.system.angulationzero;     % double
         anglepercode = (pi*2) / double(angulationcode);
@@ -123,7 +128,7 @@ end
                 status.errormsg = 'The air calibration is banned due to the unstable air data! please redo the data scan.';
             %     warning(status.errormsg);
                 status.jobdone = true;
-                status.errorcode = 2;
+                status.errorcode = -501;
                 return;
             end
         else
@@ -134,7 +139,7 @@ end
                 status.errormsg = 'The air calibration is banned due to the unstable air data! please redo the data scan.';
             %     warning(status.errormsg);
                 status.jobdone = true;
-                status.errorcode = 2;
+                status.errorcode = -501;
                 return;
             end
         end

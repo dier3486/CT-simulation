@@ -1,5 +1,5 @@
 function [dataflow, prmflow, status] = reconnode_databackup(dataflow, prmflow, status)
-% virus node, backup data
+% virus node, backup data to *.backup 
 % [dataflow, prmflow, status] = reconnode_databackup(dataflow, prmflow, status);
 
 % parameters set in pipe
@@ -25,8 +25,7 @@ end
 
 % status
 status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
+
 end
 
 
@@ -43,7 +42,7 @@ end
 % loop the fields to back up
 for ii = 1:length(bkfields)
     if isfield(data, bkfields{ii})
-        data.([char(bkfields{ii}) name_ext]) = data.(bkfields{ii});
+        data.backup.([char(bkfields{ii}) name_ext]) = data.(bkfields{ii});
     end
 end
     

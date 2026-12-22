@@ -207,7 +207,8 @@ if ~isempty(ASGdata)
     Pasg = zeros(Np, Nfocal, Nsamp, 'like', detposition);
     for ifocal = 1:Nfocal
         % normV
-        normV = normr(detposition - focalposition(ifocal, :));
+        % normV = normr(detposition - focalposition(ifocal, :));
+        normV = normalize(detposition - focalposition(ifocal, :), 2, "norm", 2);
         % ASG model
         [Nt, alphaL, Dasg] = ASGmodel(normV, ASGdata);
         % Pasg

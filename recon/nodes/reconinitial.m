@@ -22,10 +22,13 @@ reconcfg = status.reconcfg{status.seriesindex};
 if isempty(reconcfg)
     % empty configure?
     status.jobdone = false;
-    status.errorcode = 1;
+    status.errorcode = 100;
     status.errormsg = '[reconinitial] empty recon configure';
     return;
 end
+
+% reset the dataflow and prmflow
+[dataflow, prmflow] = resetpipeline(dataflow, prmflow);
 
 % copy reconcfg to prmflow
 prmflow = structmerge(reconcfg, prmflow, 0, 0);
@@ -78,10 +81,12 @@ status.pipelinedestroy = prmflow.protocol.pipelinedestroy;
 % nodes can use the status.currentjob to save inner parameters
 status.currentjob = struct();
 
-% to return the status of current node
-status.jobdone = true;
+% initial the errorcode and errormsg
 status.errorcode = 0;
 status.errormsg = [];
+
+% job done
+status.jobdone = true;
 
 end
 
@@ -338,7 +343,7 @@ if ~isfield(protocol, 'gantrytilt')
     protocol.gantrytilt = 0;
     % in 180 degree
 end
-% gantrytilt
+% focalspot
 if ~isfield(protocol, 'focalspot')
     protocol.focalspot = 0;
 end
@@ -413,7 +418,7 @@ if ~isfield(protocol, 'TableFeedperRotation')
             else
                 protocol.TableFeedperRotation = 0;
             end
-        case 'helical'
+        case {'helical', 'conveyor'}
             if isfield(protocol, 'couchspeed') && isfield(protocol, 'rotationspeed')
                 protocol.TableFeedperRotation = abs(protocol.couchspeed*protocol.rotationspeed);
             else

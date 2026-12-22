@@ -6,7 +6,5 @@ function [dataflow, prmflow, status] = reconnode_donothingprepare(dataflow, prmf
 % but nothing to prepare, -,-
 
 status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
 
 end

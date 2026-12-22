@@ -200,25 +200,29 @@ end
         imageindex = recon.imagewritten + (1 : Nimageout);
         Zgridout = imageZgrid(imageindex);
 
-        % couch direction
-        if recon.couchdirection<0
-            % backward couch
-            index_slice = 1 : Nslice*Npixel;
-        else
-            % forward couch
-            index_slice = reshape(fliplr(reshape(1 : Nslice*Npixel, Npixel, [])), 1, []);
-        end
+        % % couch direction
+        % if recon.couchdirection<0
+        %     % backward couch
+        %     index_slice = 1 : Nslice*Npixel;
+        % else
+        %     % forward couch
+        %     index_slice = reshape(fliplr(reshape(1 : Nslice*Npixel, Npixel, [])), 1, []);
+        % end
         
         % ini data
         data_f = zeros(fftlength, Nslice*NviewIn, 'like', dataclass_raw);
 
         % get FBP data
         if GPUonoff
-            data0 = gpuArray(dataIn.rawdata(index_slice, index_in));
+            data0 = gpuArray(dataIn.rawdata(:, index_in));
         else
-            data0 = dataIn.rawdata(index_slice, index_in);
+            data0 = dataIn.rawdata(:, index_in);
         end
         AngleEncoder0 = dataIn.rawhead.AngleEncoder(index_in);
+        % couch direction
+        if recon.couchdirection >= 0
+            data0 = reshape(fliplr(reshape(data0, [], Nslice, NviewIn)), [], NviewIn);
+        end
 
         % X-upsampling
         if isXupsampling
@@ -456,7 +460,7 @@ function [Tz, Tchn, Weight] = pilineinterp(Zgrid_f, Zv, Eta, Zeta, Cd, Nprot, Ns
     delta_d, midchannel, Nimage, concyclic)
 % pi-line BP
 
-if nargin < 13
+if nargin < 12
     concyclic = false;
     % concyclic-mode 
 end

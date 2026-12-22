@@ -19,7 +19,12 @@ cfgext = {'.json', '.xml', '.mat'};
 if isempty(versionflag)
     if filekeys{end}(1) == 'v' && length(filekeys{end})>=2 && isempty(regexp(filekeys{end}(2:end), '[^\.\d]', 'once'))
         % while the fileNAME is *_v1.1.0, the versionflag is v1.1.0
-        versionflag = filekeys{end};
+        versionflag = regexp(filekeys{end}, '^v\d+\.\d+', 'match');
+        if ~isempty(versionflag)
+            versionflag = versionflag{1};
+        else
+            versionflag = '';
+        end
     end
     % else the versionflag is ''.
 end

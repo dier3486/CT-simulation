@@ -12,10 +12,7 @@ if isfield(disgprm, 'node') && ~isempty(disgprm.node)
     [dataflow, prmflow, status] = myfun(dataflow, prmflow, status);
 else
     % do nothing
-    % status
-    status.jobdone = true;
-    status.errorcode = 0;
-    status.errormsg = [];
+    [dataflow, prmflow, status] = donothing(dataflow, prmflow, status);
 end
 
 end

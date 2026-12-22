@@ -217,7 +217,7 @@ switch lower(nodename_slip{1})
             [dataflow, prmflow, status] = myfun(dataflow, prmflow, status);
         else
             status.jobdone = false;
-            status.errorcode = -9;
+            status.errorcode = 109;
             status.errormsg = sprintf('Not exist pipe line node function %s!', nodename);
         end
         % It is a flexible way to include any recon nodes.

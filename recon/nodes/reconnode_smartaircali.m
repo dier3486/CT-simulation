@@ -83,7 +83,7 @@ if stablecheck(dataflow.rawdata, stabletol)
     status.errormsg = 'The air calibration is banned due to the unstable air data! please redo the data scan.';
 %     warning(status.errormsg);
     status.jobdone = true;
-    status.errorcode = 2;
+    status.errorcode = -501;
     return;
 end
 
@@ -120,8 +120,6 @@ dataflow.smartaircorr = smartaircorr;
 
 % status
 status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
 end
 
 

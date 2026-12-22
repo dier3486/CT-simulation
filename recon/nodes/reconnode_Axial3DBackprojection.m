@@ -82,6 +82,9 @@ end
 if pipeline_onoff
     % post step
     [dataflow, prmflow, status] = nodepoststep(dataflow, prmflow, status);
+    % private post step, to record the views read and images written
+    prmflow.recon.viewread = prmflow.recon.viewread + status.currentjob.pipeline.readnumber;
+    prmflow.recon.imagewritten = prmflow.recon.imagewritten + status.currentjob.pipeline.writenumber;
 end
 % Done
 1;
@@ -117,8 +120,8 @@ end
         XY = recon.XY;
         Sxy = recon.activeXY;     % Sxy
         % viewangle
-        anglepercode = prmflow.rebin.anglepercode;          % double
-        viewangleshift = prmflow.rebin.viewangleshift;      % double
+        anglepercode = recon.anglepercode;          % double
+        viewangleshift = recon.viewangleshift;      % double
         % iteration
         if isfield(recon, 'iteration_onoff')
             iteration_onoff = recon.iteration_onoff;
@@ -192,9 +195,9 @@ end
         % the console parameters for pipeline on or off
         if pipeline_onoff
             plconsol = status.currentjob.pipeline;
+            NviewIn = plconsol.Index_in(2)-plconsol.Index_in(1)+1;
             if ishot < Nshot
                 % will get data from dataIn
-                NviewIn = plconsol.Index_in(2)-plconsol.Index_in(1)+1;
                 index_in = poolindex(currpool, plconsol.Index_in);
                 if plconsol.isshotstart
                     startanglecode = double(dataIn.rawhead.AngleEncoder(index_in(1))); % uint32 => int32
@@ -216,27 +219,13 @@ end
                 % ishot++ while shot end
                 buffer.ishot = buffer.ishot + plconsol.isshotend;
             elseif ishot == Nshot
-                if plconsol.isshotstart
-                    % start from anywhere is ok
-                    buffer.nextshot.ReadStart = 1;
-                    buffer.nextshot.ReadEnd = buffer.nextshot.poolsize;
-                    buffer.nextshot.ReadPoint = 1;
-%                     % close the flag
-%                     buffer.lastshotstart = false;
-                end
-                % only using data in buffer
-                NviewIn = min(recon.viewblock, buffer.nextshot.ReadEnd - buffer.nextshot.ReadPoint + 1);
-                % to fix the plconsol
-                plconsol.isshotend = buffer.nextshot.ReadPoint + NviewIn == buffer.nextshot.ReadEnd + 1;
-                % fix the readnumber for last shot (to avoid fake isshotstart)
-                status.currentjob.pipeline.readnumber = NviewIn;
-                % 
+                % did in prio step
             end
             index_pi = poolindex(buffer.nextshot, [buffer.nextshot.ReadPoint, buffer.nextshot.ReadPoint+NviewIn-1]);
             % to output
             index_out = poolindex(nextpool, plconsol.Index_out);
-        else
-            startvindex = ishot.*Nviewprot + 1;
+        else % pipeline off
+            startvindex = ishot * Nviewprot + 1;
             index_in = startvindex:startvindex+Nviewprot-1;
             % align the viewindex
             if ishot < Nshot
@@ -533,24 +522,7 @@ end
         end
 
         % jobdone fix
-        if pipeline_onoff
-            if ishot==Nshot-1 && status.jobdone==1
-                % the Nshot-1 shot is special due to need to wake up the last shot.
-                status.jobdone = 2;
-                % keep waking to do the last shot
-            elseif ishot==Nshot
-                % for the last shot the plc
-                if plconsol.isshotend
-                    % job done
-                    status.currentjob.pipeline.writenumber = Nimageout;
-                    status.currentjob.pipeline.newAvail = Nimageout;
-                    status.jobdone = 1;
-                else
-                    % call me gain
-                    status.jobdone = 7;        
-                end
-            end
-        else
+        if ~pipeline_onoff
             status.jobdone = true;
         end
         % BP Kernelfuntion END
@@ -750,20 +722,56 @@ else
     status.currentjob.pipeline.newAvail = 0;
 end
 
+% but last shot exceptionally
+if ishot == Nshot
+    % only use the buffer data
+    if status.currentjob.pipeline.isshotstart
+        % initial the pointers in buffer, the ReadStart from anywhere is ok
+        dataflow.buffer.(nodename).nextshot.ReadStart = 1;
+        dataflow.buffer.(nodename).nextshot.ReadEnd = dataflow.buffer.(nodename).nextshot.poolsize;
+        dataflow.buffer.(nodename).nextshot.ReadPoint = 1;
+    end
+    % index of input
+    status.currentjob.pipeline.Index_in(1) = dataflow.buffer.(nodename).nextshot.ReadPoint;
+    n = min(pipeprm.inputmaxlimit, ...
+        dataflow.buffer.(nodename).nextshot.ReadEnd - dataflow.buffer.(nodename).nextshot.ReadPoint + 1);
+    status.currentjob.pipeline.Index_in(2) = status.currentjob.pipeline.Index_in(1) + n - 1;
+    % fix the isshotend
+    status.currentjob.pipeline.isshotend = ...
+        status.currentjob.pipeline.Index_in(2) == dataflow.buffer.(nodename).nextshot.ReadEnd;
+    % fix the readnumber for last shot (to avoid fake isshotstart)
+    status.currentjob.pipeline.readnumber = n;
+end
+
 % Done
 if status.currentjob.pipeline.isshotend
-    status.jobdone = 1;
+    if ishot ~= Nshot-1
+        status.jobdone = 1;
+    else
+        % exceptionally for the Nshot-1 shot need to wake up the last shot.
+        status.jobdone = 2;
+    end
 elseif n < currAvailNumber
     status.jobdone = 7;
 else
     status.jobdone = 4;
 end
 
-% if n < currAvailNumber
-%     status.jobdone = 7;
-% else
-%     status.jobdone = 1;
-% end
+% but last shot exceptionally
+if ishot == Nshot
+    % for the last shot the plc
+    if status.currentjob.pipeline.isshotend
+        % job done
+        status.currentjob.pipeline.writenumber = Nimage_ishot;
+        status.currentjob.pipeline.newAvail = Nimage_ishot;
+        status.jobdone = 1;
+    else
+        % call me gain
+        status.jobdone = 7;
+    end
+end
+
+
 
 % branchs
 if iteration_onoff

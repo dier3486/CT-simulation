@@ -1,7 +1,7 @@
 function [Nt, alphaL, Dasg] = ASGmodel(normV, ASGdata)
 % ASG model
 % [Nt, alphaL, Dasg] = ASGmodel(normV, ASGdata);
-%   where normV = normr(V);  V is B-A , e.g. V = detposition - focalposition 
+%   where normV = normalize(V, 2, "norm", 2);;  V is B-A , e.g. V = detposition - focalposition 
 % 
 
 nVdotndet = dot(normV, ASGdata.normvector, 2);

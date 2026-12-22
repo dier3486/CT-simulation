@@ -5,6 +5,7 @@ arguments
     TVopts.MaxIter (1,1) {mustBeNumeric} = 100
     TVopts.tol (1,1) {mustBeNumeric} = 0.01
     TVopts.Crange (1,2) {mustBeNumeric} = [-inf inf]
+    TVopts.RangeCompress (1,1) {mustBeNumericOrLogical} = false
     TVopts.Balance (1,:) {mustBeNumeric} = [1 1 1]
     TVopts.Pursmit (1,1) {mustBeMember(TVopts.Pursmit, ["I", "tanh", "log"])} = "I"
     TVopts.PursmitCoeff (1,:) {mustBeNumeric} = []
@@ -13,11 +14,11 @@ arguments
     TVopts.LeftBoundary (1,1) {mustBeNumericOrLogical} = false
     TVopts.LeftDim (1,:) {mustBeNumeric} = 1
     TVopts.BoudaryCondX (1,1) ...
-        {mustBeMember(TVopts.BoudaryCondX, ["fix", "clamp", "linextrap", "mirror", "oddextrap"])} = "clamp"
+        {mustBeMember(TVopts.BoudaryCondX, ["fix", "clamp", "linextrap", "mirror", "oddextrap", "oddextrap1/2"])} = "clamp"
     TVopts.BoudaryCondY (1,1) ...
-        {mustBeMember(TVopts.BoudaryCondY, ["fix","clamp", "linextrap", "mirror", "oddextrap"])} = "clamp"
+        {mustBeMember(TVopts.BoudaryCondY, ["fix","clamp", "linextrap", "mirror", "oddextrap", "oddextrap1/2"])} = "clamp"
     TVopts.BoudaryCondZ (1,1) ...
-        {mustBeMember(TVopts.BoudaryCondZ, ["fix","clamp", "linextrap", "mirror", "oddextrap"])} = "clamp"
+        {mustBeMember(TVopts.BoudaryCondZ, ["fix","clamp", "linextrap", "mirror", "oddextrap", "oddextrap1/2"])} = "clamp"
 end
 
 % normalize the Balance

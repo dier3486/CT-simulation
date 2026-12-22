@@ -127,8 +127,6 @@ end
 
 % status
 status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
 
 end
 

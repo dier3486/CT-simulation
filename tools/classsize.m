@@ -19,6 +19,9 @@ switch class
         m = 1;
     case 'gpuArray'
         error('The gpuArray is illeagal in this function, plz replace the class() by classGPU() or gather the data to CPU.');
+    case {'struct', 'cell', 'lib.pointer'}
+        % the size of those classes are depending, nan will be identified as the 'depending' by some functions.
+        m = nan;
     otherwise
         m = 0;
 end

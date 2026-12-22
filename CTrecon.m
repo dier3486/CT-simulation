@@ -75,6 +75,7 @@ for iseries = 1:Nseries
     if iseries<=Noffset
         status.reconcfg{iseries}.offset = char(offsetfile{iseries});
     end
+    
     % recon access
     [dataflow, prmflow, status] = recon_access(dataflow, prmflow, status);
     

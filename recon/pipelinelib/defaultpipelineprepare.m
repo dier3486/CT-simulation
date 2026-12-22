@@ -118,7 +118,7 @@ end
 if isempty(nodepipeprm.nextcirculte)
     prmflow.pipe.(nodename).pipeline.nextcirculte = nextcircshall;
 end
-% to check the asks by previous node
+% to check the askings by previous node
 prevnode = status.pipeline.(nodename).prevnode;
 Isprevexist = ~strcmpi(prevnode, 'NULL') && status.pipeline.(prevnode).pipeline_onoff;
 if Isprevexist
@@ -129,6 +129,9 @@ end
 % circulte asking
 if Isprevexist && ~isempty(prevask.nextcirculte)
     circulteask = prevask.nextcirculte;
+    if circulteask && ~isavail(prevask.nextpoolsize)
+        warning('It is supid to only ask nextcirculte without asing nextpoolsize by node %s!', prevnode);
+    end
 else
     circulteask = false;
 end
@@ -241,14 +244,17 @@ if ~isavail(dataflow.pipepool.(nodename)(1).poolsize)
         dataflow.pipepool.(nodename)(1).poolsize = prmflow.raw.viewpershot(1);
     else
         % default poolsize
-        switch objecttype
-            case 'rawdata'
-                dataflow.pipepool.(nodename)(1).poolsize = prmflow.system.defaultrawpoolsize;
-            case {'image', 'sparseimage'}
-                dataflow.pipepool.(nodename)(1).poolsize = prmflow.system.defaultimagepoolsize;
-            otherwise
-                1;
-        end
+        dataflow.pipepool.(nodename)(1).poolsize = -1;
+        % set -1 as the default
+
+        % switch objecttype
+        %     case 'rawdata'
+        %         dataflow.pipepool.(nodename)(1).poolsize = prmflow.system.defaultrawpoolsize;
+        %     case {'image', 'sparseimage'}
+        %         dataflow.pipepool.(nodename)(1).poolsize = prmflow.system.defaultimagepoolsize;
+        %     otherwise
+        %         1;
+        % end
     end
 end
 
@@ -263,6 +269,10 @@ end
 % basis asking for pipepool
 if Isprevexist && prevask.nextdatabasis > 0
     dataflow.pipepool.(nodename)(1).databasis = prevask.nextdatabasis;
+end
+% datasize
+if isavail(prmflow.pipe.(nodename).pipeline.currdatasize)
+    dataflow.pipepool.(nodename)(1).datasize = prmflow.pipe.(nodename).pipeline.currdatasize;
 end
 
 % basis asks to next node
@@ -305,7 +315,7 @@ end
 % carry asks (from dataflow..pipepool)
 if prmflow.pipe.(nodename).pipeline.iscarried
     % ask poolsize
-    if isnan(prmflow.pipe.(nodename).pipeline.nextpoolsize)
+    if isnan(prmflow.pipe.(nodename).pipeline.nextpoolsize) && (dataflow.pipepool.(nodename)(1).poolsize >= 0)
         prmflow.pipe.(nodename).pipeline.nextpoolsize = dataflow.pipepool.(nodename)(1).poolsize;
     end
     % ask keepbottom
@@ -326,16 +336,16 @@ if prmflow.pipe.(nodename).pipeline.iscarried
 %     % but we suggest the prepare nodes should set those askings in not trivial cases.
 end
 
-% to initial the data in pipepool
-if ~isnan(prmflow.pipe.(nodename).pipeline.currdatasize) && ~prmflow.pipe.(nodename).pipeline.iscarried
-    datasize = prmflow.pipe.(nodename).pipeline.currdatasize;
-    poolsize = dataflow.pipepool.(nodename)(1).poolsize;
-    databasis = dataflow.pipepool.(nodename)(1).databasis;
-    if poolsize>=0
-        dataflow.pipepool.(nodename)(1).data = initialpooldata(dataflow.pipepool.(nodename)(1).data, objecttype, poolsize, datasize, databasis, ...
-            prmflow.pipe.(nodename).pipeline.currgpuDevice, dataflow.pipepool.(nodename)(1).resourcetype);
-    end
-end
+% % to initial the data in pipepool
+% if ~isnan(prmflow.pipe.(nodename).pipeline.currdatasize) && ~prmflow.pipe.(nodename).pipeline.iscarried
+%     datasize = prmflow.pipe.(nodename).pipeline.currdatasize;
+%     poolsize = dataflow.pipepool.(nodename)(1).poolsize;
+%     databasis = dataflow.pipepool.(nodename)(1).databasis;
+%     if poolsize>=0
+%         dataflow.pipepool.(nodename)(1).data = initialpooldata(dataflow.pipepool.(nodename)(1).data, objecttype, poolsize, datasize, databasis, ...
+%             prmflow.pipe.(nodename).pipeline.currgpuDevice, dataflow.pipepool.(nodename)(1).resourcetype);
+%     end
+% end
 
 % debug
 1;

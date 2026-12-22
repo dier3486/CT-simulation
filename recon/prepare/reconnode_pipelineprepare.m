@@ -168,6 +168,50 @@ for ii = 1:length(pipenodes)
     end
 end
 
+% initial the pool data
+for ii = 1:length(pipenodes)
+    nodename = pipenodes{ii};
+    if strcmpi(nodename, 'NULL') || ~status.pipeline.(nodename).pipeline_onoff
+        continue;
+    end
+    objecttype = prmflow.pipe.(nodename).pipeline.objecttype;
+    % reload default poolsize
+    if dataflow.pipepool.(nodename)(1).poolsize < 0
+        % I know it is -1, which mean default poolsize
+        switch objecttype
+            case 'rawdata'
+                dataflow.pipepool.(nodename)(1).poolsize = prmflow.system.defaultrawpoolsize;
+            case {'image', 'sparseimage'}
+                dataflow.pipepool.(nodename)(1).poolsize = prmflow.system.defaultimagepoolsize;
+            otherwise
+                1;
+        end
+    end
+
+    % % to initial the data in pipepool
+    % if ~isnan(prmflow.pipe.(nodename).pipeline.currdatasize) && ~prmflow.pipe.(nodename).pipeline.iscarried
+    %     datasize = prmflow.pipe.(nodename).pipeline.currdatasize;
+    %     poolsize = dataflow.pipepool.(nodename)(1).poolsize;
+    %     databasis = dataflow.pipepool.(nodename)(1).databasis;
+    %     if poolsize>=0
+    %         dataflow.pipepool.(nodename)(1).data = initialpooldata(dataflow.pipepool.(nodename)(1).data, objecttype, poolsize, datasize, databasis, ...
+    %             prmflow.pipe.(nodename).pipeline.currgpuDevice, dataflow.pipepool.(nodename)(1).resourcetype);
+    %     end
+    %     % I will use the initialpooldata2 to replace the initialpooldata for all pools, but the readrawdata node still have a
+    %     % bug due to missed in define the currdatasize
+    % end
+
+    % initial the pool and branches
+    for ibranch = 1 : length(dataflow.pipepool.(nodename))
+        if ~dataflow.pipepool.(nodename)(ibranch).iscarried
+            dataflow.pipepool.(nodename)(ibranch) = initialpooldata2(dataflow.pipepool.(nodename)(ibranch), ...
+                prmflow.pipe.(nodename).pipeline.currgpuDevice);
+        end
+    end
+
+end
+
+
 % double check the prepared nodes (to return error), only for debug
 for ii = 1:length(pipenodes)
     nodename = pipenodes{ii};

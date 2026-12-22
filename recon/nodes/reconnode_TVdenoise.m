@@ -45,7 +45,7 @@ end
 if pipeline_onoff
     if CUDAonoff
         [dataflow.pipepool.(carrynode)(1).data, dataflow.buffer.(nodename)] = ...
-            DenoiseCUDAfuntion(dataflow.pipepool.(carrynode)(1).data, dataflow.buffer.(nodename), ...
+            DenoiseCUDAfuntion(prmflow.image, dataflow.pipepool.(carrynode)(1).data, dataflow.buffer.(nodename), ...
             dataflow.pipepool.(nextnode)(1), status.currentjob.pipeline);
     else
         dataflow.pipepool.(carrynode)(1).data = ...
@@ -111,7 +111,7 @@ end
         
         % TVopts
         TVopts = imageprm.TVopts;
-        if strcmp(TVopts.DIM, '3D') && ~isshotstart && pipeprm.viewrely(1)>0
+        if ~isshotstart && (strcmp(TVopts.DIM, '3D') && pipeprm.viewrely(1)>0)
             TVopts.LeftBoundary = true;
         end
 

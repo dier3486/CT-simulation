@@ -61,6 +61,4 @@ dataflow.calibration.bonehardencorr = bonehardencorr{1};
 
 % status
 status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
 end

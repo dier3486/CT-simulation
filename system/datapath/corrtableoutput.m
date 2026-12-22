@@ -28,11 +28,11 @@ for ii = 1:length(corrnames)
         corrfile = fullfile(SYS.output.path, [SYS.output.files.(corr){iw} '.corr']);
         cfgfile = cfgmatchrule(corrfile, SYS.path.IOstandard, corrversion);
         if ~isempty(cfgfile)
-            corrcfg = readcfgfile(cfgfile);
+            corrcfg = crossreferenceconfig(readcfgfile(cfgfile), SYS.path.IOstandard);
         else
             warning('Can not find fotmat comfigure file for %s! Trying v1.0.', corrfile);
             cfgfile = cfgmatchrule(corrfile, SYS.path.IOstandard, 'v1.0');
-            corrcfg = readcfgfile(cfgfile);
+            corrcfg = crossreferenceconfig(readcfgfile(cfgfile), SYS.path.IOstandard);
         end
         packstruct(corrdata{iw}, corrcfg, corrfile);
     end

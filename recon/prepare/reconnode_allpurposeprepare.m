@@ -80,10 +80,7 @@ elseif isfield(nodeprm, 'pipeline') && isfield(prmflow, 'prepare')
     end
 end
 
-
 status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
 
 end
 

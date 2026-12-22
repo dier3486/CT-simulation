@@ -27,8 +27,4 @@ end
 
 [dataflow, prmflow, status] = reconnode_Rebin(dataflow, prmflow, status);
 
-% status
-status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
 end

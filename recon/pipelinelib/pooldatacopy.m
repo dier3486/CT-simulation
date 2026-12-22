@@ -190,7 +190,7 @@ for ii = 1:length(copyfields)
         switch lower(method)
             case 'overwrite'
                 calllib('CUpipeline', 'pooldatacopy', ...
-                    oudata.(copyfields{ii}), indata.(copyfields{ii}), CUoutdatainfo, CUindatainfo, copyKind);
+                    outdata.(copyfields{ii}), indata.(copyfields{ii}), CUoutdatainfo, CUindatainfo, copyKind);
             case 'cum'
                 if copyKind == 0
                     outdata.(copyfields{ii}).Value(:, index_out) = outdata.(copyfields{ii}).Value(:, index_out) + ...

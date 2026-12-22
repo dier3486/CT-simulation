@@ -15,7 +15,10 @@ Nview = size(raw, 2);
 
 % rawhead
 % AngleEncoder := angle
-rawhead.AngleEncoder = mod([raw.angle], raw(1).angle_count_per_circle);
+rawhead.AngleEncoder = [raw.angle];
+if Nview > 0
+    rawhead.AngleEncoder = mod(rawhead.AngleEncoder, raw(1).angle_count_per_circle);
+end
 % ReadingNumber := sample_num
 rawhead.ReadingNumber = [raw.sample_num];
 % IntegrationTime := integration_time/8, (/8 is the compatibility to orinigal 8ns unit)

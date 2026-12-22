@@ -16,6 +16,7 @@ pipeline.inputmaxlimit = inf;
 pipeline.outputminlimit = 0;
 pipeline.outputmaxlimit = inf;
 pipeline.viewdelay = 0;
+pipeline.viewdelayed = 0;
 pipeline.viewexpand = 0;
 pipeline.viewextra = [0 0];
 pipeline.viewrescale = [1 1];

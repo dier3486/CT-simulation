@@ -32,7 +32,7 @@ for iw = 1:Nw
             rawdatafile = fullfile(SYS.output.path, [SYS.output.files.rawdata{iw} '.raw']);
             % find the format configure file
             rawcfgfile = cfgmatchrule(rawdatafile, SYS.path.IOstandard, SYS.output.rawdataversion);
-            rawcfg = readcfgfile(rawcfgfile);
+            rawcfg = crossreferenceconfig(readcfgfile(rawcfgfile), SYS.path.IOstandard);
             % pack the data
             if iblock == 1
                 packstruct(raw, rawcfg, rawdatafile);

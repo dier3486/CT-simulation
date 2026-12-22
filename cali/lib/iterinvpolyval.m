@@ -10,7 +10,14 @@ if nargin<4
 end
 
 yy = linspace(r(1), r(2), n);
+yy = unique(yy);
 xx = iterpolyval(p, yy);
-y = interp1(xx, yy, x, 'linear', 'extrap');
+
+if ~isscalar(yy)
+    y = interp1(xx, yy, x, 'linear', 'extrap');
+else
+    y = x.*0;
+    y(:) = yy;
+end
 
 end

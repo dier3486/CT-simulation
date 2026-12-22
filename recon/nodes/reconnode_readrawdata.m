@@ -36,7 +36,7 @@ if isempty(prmflow.protocol.rawdata)
     return;
 elseif ~exist(prmflow.protocol.rawdata, 'file') && ~strcmpi(prmflow.protocol.rawdata, 'fake')
     status.jobdone = false;
-    status.errorcode = 1;
+    status.errorcode = 101;
     status.errormsg = '[readrawdata] rawdata file not exist.';
     return;
 end
@@ -100,19 +100,22 @@ if readingdata
     % load raw data
     if pipeline_onoff
         [dataflow.pipepool.(nodename), dataflow.pipepool.(nodename).data, offset, headprm, outcfg] = ...
-            loadrawdata(dataflow.pipepool.(nodename), dataflow.pipepool.(nodename).data, prmflow.protocol.rawdata, ...
+            loadrawdata2(dataflow.pipepool.(nodename), dataflow.pipepool.(nodename).data, prmflow.protocol.rawdata, ...
             prmflow, filereadpoint, viewnum, circulatereading);
     else
-        [~, dataflow, offset, headprm, outcfg] = loadrawdata([], dataflow, prmflow.protocol.rawdata, ...
+        [~, dataflow, offset, headprm, outcfg] = loadrawdata2([], dataflow, prmflow.protocol.rawdata, ...
             prmflow, filereadpoint, viewnum, circulatereading);
     end
-    % TBC: The loadrawdata shall check the prmflow.raw.rawheadfields to fill up the missing rawhead fields in rawdata.
+    readviewnum = outcfg.number;
+
+    % while the readviewnum < viewnum means having reached the file end
+    % it shall look for next rawdata file or stop in exception
 
     % load offset
     if ~isfield(dataflow, 'offset')
         if isfield(prmflow, 'offset') && ~isempty(prmflow.offset)
             % read offset from prmflow.offset
-            [~, dataflow.offset] = loadrawdata([], struct(), prmflow.offset, ...
+            [~, dataflow.offset] = loadrawdata2([], struct(), prmflow.offset, ...
                 prmflow, 1, inf);
         else
             % it was read from rawdata file or it is empty
@@ -121,7 +124,7 @@ if readingdata
     end
     
     % file read point
-    dataflow.buffer.(nodename).filereadpoint = dataflow.buffer.(nodename).filereadpoint + viewnum;
+    dataflow.buffer.(nodename).filereadpoint = dataflow.buffer.(nodename).filereadpoint + readviewnum;
     if circulatereading
         dataflow.buffer.(nodename).filereadpoint = mod(dataflow.buffer.(nodename).filereadpoint, outcfg.filelength);
     end
@@ -147,6 +150,12 @@ else
     status.jobdone = 1;
 end
 % I know while the prmflow.raw.datablock_onoff is false, the Nblock=1.
+% but
+if readviewnum < viewnum
+    status.jobdone = 1;
+    status.errorcode = 106;
+    status.errormsg = '[readrawdata] unexpected file end.';
+end
 
 % The 'loadrawdata' is a special node in pipe-line. It reads data from file to dataflow.rawdata (and dataflow.head), but they
 % are not in the pipeline pool for that we need a 'hidden' node to copy the .rawdata and .head to the next node's input pool.
@@ -170,7 +179,7 @@ if pipeline_onoff
         % set WriteEnd for next pool
         if isshotstart
             ishot = dataflow.buffer.(nodename).ishot;
-            if length(viewpershot) == 1
+            if isscalar(viewpershot)
                 Nviewcurrshot = double(viewpershot);
             else
                 Nviewcurrshot = double(viewpershot(ishot));
@@ -259,8 +268,8 @@ end
 end
 
 
-function [currpool, currdata, offset, headprm, outcfg] = loadrawdata(currpool, currdata, filename, ...
-    prmflow, startview, viewnum, circulatereading)
+function [currpool, currdata, offset, headprm, outcfg] = loadrawdata2(currpool, currdata, filename, ...
+    prmflow, startview, viewnum, circulatereading, externalIO)
 % load rawdata (or offset) from the file filename to dataflow (or currdata)
 % Note that not all the tags in the rawdata can be read to the dataflow, see function raw2dataflow, only a limited part of them
 % will be extracted to support most cali and recon tasks.
@@ -269,179 +278,33 @@ if nargin < 7
     circulatereading = false;
 end
 
+if nargin < 8
+    externalIO = [];
+end
+
 if isempty(currpool)
     writePoint = [];
 else
     writePoint = currpool.WritePoint;
 end
 
-offset = [];
-outcfg = [];
-headprm = [];
-IOstandard = prmflow.IOstandard;
-
-if strcmpi(filename, 'fake')
-    fileEXT = 'fake';
-else
-    [~, fileNAME, fileEXT] = fileparts(filename);
-end
-
-switch lower(fileEXT)
-    case {'.raw', '.bin'}
-        % It is like, raw = loaddata(filename, IOstandard);
-        % But not enough, yep, let'd do it
-        rawcfg = prmflow.raw.formatcfg;
-        versionflag = prmflow.raw.formatversion;
-        if isempty(rawcfg)
-            [cfgfile, versionflag] = cfgmatchrule(filename, IOstandard);
-            rawcfg = readcfgfile(cfgfile);
-        end
-        rawcfg.number = viewnum;
-        viewskip = startview-1;
-        if circulatereading && isfield(rawcfg, 'filelength')
-            viewskip = mod(viewskip, rawcfg.filelength);
-        end
-        fid = fopen(filename, 'r');
-        [raw, outcfg] = sparsepack(fid, rawcfg, viewskip);
-        readingnumber = outcfg.number;
-        % circulate reading
-        if circulatereading && ~isinf(viewnum)
-            while readingnumber < viewnum
-                outcfg.number = viewnum - readingnumber;
-                fseek(fid, 0, 'bof');
-                [raw1, outcfg] = sparsepack(fid, outcfg, 0);
-                raw = cat(2, raw, raw1);
-                readingnumber = readingnumber + outcfg.number;
-            end
-        end
-        fclose(fid);
-        if isinf(viewnum)
-            viewnum = readingnumber;
-        elseif viewnum > readingnumber
-            % unexpected file end
-            1;
-            % should have a warning
-        end
-
-        % version flag
-        keyversion = regexp(versionflag(2:end), '\.', 'split');
-        if length(keyversion) > 1
-            keyversion = str2double(keyversion{end-1});
-        elseif ~isempty(keyversion{1})
-            keyversion = str2double(keyversion{1});
-        else
-            keyversion = 0;
-        end
-
-        % to dataflow
-        if keyversion == 2
-            % external rawdata sparse for deployments
-            [rawhead, rawdata, headprm] = raw2dataflowV2(raw);
-        else
-            % v1.* or v0.* (for general using)
-            [rawhead, rawdata, headprm] = raw2dataflow(raw);
-        end
-        % save the versionflag
-        headprm.versionflag = versionflag;
-    case '.mat'
-        % load mat
-        raw = load(filename);
-        % data flow
-        if isfield(raw, 'rawhead') && isfield(raw, 'rawdata')
-            rawhead = raw.rawhead;
-            rawdata = raw.rawdata;
-            % but we can not select the views after it has been merged in dataflow
-            if isfield(raw, 'headprm')
-                headprm = raw.headprm;
-            end
-            if isfield(raw, 'offset')
-                offset = raw.offset;
-            end
-        else
-            tmpfield = fieldnames(raw);
-            [rawhead, rawdata, headprm] = raw2dataflow(raw.(tmpfield{1}), startview, viewnum);
-        end
-    case '.pd'
-        % external IO of .pd
-        [rawdata, rawhead, offset, headprm] = CRIS2dataflow(filename, startview, viewnum);
-        % We may need a function to tranlate the CRIS protocol to headprm
-    case 'fake'
-        % fake rawdata
-        rawdata = ones(1, viewnum, 'single');
-        rawhead = struct();
-        rawhead.OrigReadingNumber = single(startview : startview + viewnum - 1);
-    otherwise
-        if  regexp(fileEXT, '[.]m\d+$')
-            % the file like .m01, .m02
-            raw = load(filename, '-mat');
-            tmpfield = fieldnames(raw);
-            [rawhead, rawdata, headprm] = raw2dataflow(raw.(tmpfield{1}));
-            % In this case the datablock is fixed (by file size)
-        else
-            error('Unknown rawdata ext: %s', fileEXT);
-        end
-end
+[rawhead, rawdata, headprm, offset, outcfg] = ...
+    loadrawdata(filename, prmflow.IOstandard, prmflow.raw, startview, viewnum, circulatereading, externalIO);
 
 % fill up default rawhead
-rawhead = defaultrawhead(rawhead, prmflow, startview, viewnum);
+rawhead = defaultrawhead(rawhead, prmflow, startview, outcfg.number);
 
 % write rawdata to currdata
 currdata = rawdatamerge(currdata, rawhead, rawdata, writePoint);
 
 % move the points in currpool
 if ~isempty(currpool)
-    currpool.WritePoint = currpool.WritePoint + double(viewnum);
-    currpool.AvailPoint = currpool.AvailPoint + double(viewnum);
+    currpool.WritePoint = currpool.WritePoint + double(outcfg.number);
+    currpool.AvailPoint = currpool.AvailPoint + double(outcfg.number);
 end
 
 end
 
-function [rawhead, rawdata, headprm] = raw2dataflow(raw, startview, viewnum)
-% raw to dataflow structure format
-
-% raw shall be in size 1*Nview
-raw = raw(:)';
-
-% current shot(s)
-if nargin > 2
-    Nview = size(raw, 2);
-    endview = min(startview + viewnum - 1, Nview);
-    raw = raw(startview : endview);
-elseif nargin > 1
-    raw = raw(startview : end);
-end
-
-% rawhead
-rawhead.AngleEncoder = [raw.AngleEncoder];
-rawhead.ReadingNumber = [raw.ReadingNumber];
-rawhead.IntegrationTime = [raw.IntegrationTime];
-rawhead.ShotNumber = [raw.ShotNumber];
-% rawhead.TimeStamp = [raw.TimeStamp];
-rawhead.mA = single([raw.mA]);
-rawhead.KV = single([raw.KV]);
-rawhead.TableEncoder = [raw.TableEncoder];
-if isfield(raw, 'TableGear')
-    rawhead.TableGear = [raw.TableGear];
-end
-% We may have a list to configure in reading those tags to rawhead, which could be depending on protocol.
-
-% rawdata
-rawdata = single([raw.RawData]);
-% I know all the fields of rawhead and rawdata are in size n*Nview
-
-if ~isempty(raw)
-    headprm.PackageVersion = raw(1).PackageVersion;
-    headprm.SeriesNumber = raw(1).SeriesNumber;
-    headprm.StartSlice = raw(1).StartSlice;
-    headprm.EndSlice = raw(1).EndSlice;
-    headprm.SliceMergescale = raw(1).SliceMergescale;
-    headprm.SliceNumber = raw(1).SliceNumber;
-    headprm.RawDataSize = raw(1).RawDataSize;
-else
-    headprm = [];
-end
-
-end
 
 function dataflow = rawdatamerge(dataflow, rawhead, rawdata, writepoint)
 % to write the rawdata to dataflow (or pool) 
@@ -472,10 +335,14 @@ end
 
 % rawdata
 if isfield(dataflow, 'rawdata')
+    if size(dataflow.rawdata, 1) == 0
+        % ??
+        dataflow.rawdata = [];
+    end
     if isempty(writepoint)
         dataflow.rawdata = [dataflow.rawdata rawdata];
     else
-        n = size(rawdata, 2);
+        n = size(rawdata, 2); 
         dataflow.rawdata(:, writepoint : writepoint+n-1) = rawdata;
     end
 else
@@ -539,6 +406,11 @@ end
 % viewangle (should be asked by some calibration nodes or never)
 if ~isfield(rawhead, 'viewangle') && isincell(rawheadfields, 'viewangle')
     rawhead.viewangle = single((double(rawhead.AngleEncoder) - angulationzero)./angulationcode.*(pi*2));
+end
+
+% IndexRange (should be asked by non-linear calibration or iteration recon)
+if ~isfield(rawhead, 'IndexRange') && isincell(rawheadfields, 'IndexRange')
+    rawhead.IndexRange = zeros(2, viewnum, 'int16');
 end
 
 % remove/fill the fields

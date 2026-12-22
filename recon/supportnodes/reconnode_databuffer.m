@@ -19,6 +19,11 @@ if ~pipeline_onoff
     error('reconnode_databuffer can only run in pipeline mode!');
 end
 
+% initial the private buffer
+if isempty(dataflow.buffer.(nodename).pool)
+    dataflow.buffer.(nodename).pool = initialbuffer(dataflow.pipepool.(nodename), nodeprm.bufferfields, status.defaultpool);
+end
+
 % all the previous node sleeping?
 nodesindex = 0 : status.pipeline.(nodename).index - 1;
 allsleeping = nodestatecheck(status.pipeline, 'sleeping', nodesindex, 'all');
@@ -91,4 +96,48 @@ end
 % post step
 [dataflow, prmflow, status] = nodepoststep(dataflow, prmflow, status);
 
+end
+
+
+function pool = initialbuffer(currpool, bufferfields, defaultpool)
+
+% ini buffer
+Npool = length(currpool);
+% pool = struct([]);
+pool(1 : Npool) = defaultpool;
+% buffer's datafields is bufferfields
+pool(1).datafields = bufferfields;
+pool(1).databasis = currpool(1).databasis;
+% copy pipepool.data to buffer.data
+pool(1).data = struct();
+for ifield = bufferfields
+    if isfield(currpool(1).data, ifield{1})
+        if ~isa(currpool(1).data.(ifield{1}), 'lib.pointer')
+            pool(1).data.(ifield{1}) = gather(currpool(1).data.(ifield{1}));
+        else
+            % to gather the lib.pointers
+            datasize = currpool(1).data.([ifield{1}, '_datasize']);
+            databasis = currpool(1).data.([ifield{1}, '_databasis']);
+            if databasis ~= 2
+                pool(1).data.(ifield{1}) = zeros(datasize*databasis, 0, 'single');
+            else
+                pool(1).data.(ifield{1}) = complex(zeros(datasize, 0, 'single'));
+            end
+            % only single now
+        end
+    else
+        pool(1).data.(ifield{1}) = [];
+    end
+end
+% if Npool > 1
+for ii = 2:Npool
+    % mirror the datafields and databasis
+    pool(ii).datafields = currpool(ii).datafields;
+    pool(ii).databasis = currpool(ii).databasis;
+    % copy (gather) the other pools
+    for ifield = currpool(ii).datafields
+        pool(ii).data.(ifield{1}) = gather(currpool(ii).data.(ifield{1}));
+    end
+end
+    
 end

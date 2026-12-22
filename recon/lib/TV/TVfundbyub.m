@@ -27,7 +27,9 @@ for idim = 1:Ndim
         case 3 % mirror
             du_idim(end,:,:) = -du_idim(end,:,:);
         case 4 % odd extrap
-            du_idim(end,:,:) = (u(end, :, :) - u(end-2, :, :))./2;
+            du_idim(end,:,:) = du_idim(end-2, :, :);
+        case 5 % odd extrap 1/2
+            du_idim(end,:,:) = du_idim(end-2, :, :)./2;
         otherwise
             error(0);
     end

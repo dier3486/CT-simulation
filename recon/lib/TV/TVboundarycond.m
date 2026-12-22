@@ -16,6 +16,8 @@ for ibc = 1:3
             BC(ibc, :) = 3;
         case "oddextrap"
             BC(ibc, :) = 4;
+        case "oddextrap1/2"
+            BC(ibc, :) = 5;
         otherwise
             error(0);
     end

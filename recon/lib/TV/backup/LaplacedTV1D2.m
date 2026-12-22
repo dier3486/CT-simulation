@@ -4,6 +4,8 @@ function u = LaplacedTV1D2(img0, mu, lambda, laplace, u0, DIM, Crange, Niter, to
 % or u = LaplacedTV1D(f0, mu, lambda, laplace);
 % typicaly, img0 is around 1000 HF, mu=0.1~1, lambda<mu/4, laplace=0~1
 
+% plz use the LaplacedTV1D
+
 if nargin<6 || isempty(DIM)
     DIM = 1;
 end

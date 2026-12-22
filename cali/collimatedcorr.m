@@ -90,8 +90,9 @@ switch corrname
             [corrtable.airrate, Nmergedslice] = detectorslicemerge(corrtable.airrate, detector.Npixel, Nslice, slicemap, 'mean');
         end
     case 'idealwater'
-        [corrtable.main, Nmergedslice] = detectorslicemerge(corrtable.main, detector.Npixel, Nslice, slicemap, 'mean');
-        [corrtable.indexrange, ~] = detectorslicemerge(corrtable.indexrange, 2, Nslice, slicemap, 'roundmean');
+        % not support
+        % [corrtable.main, Nmergedslice] = detectorslicemerge(corrtable.main, detector.Npixel, Nslice, slicemap, 'mean');
+        % [corrtable.indexrange, ~] = detectorslicemerge(corrtable.indexrange, 2, Nslice, slicemap, 'roundmean');
     case 'hounsfield'
         [corrtable.main, Nmergedslice] = detectorslicemerge(corrtable.main, 1, Nslice, slicemap, 'mean');
     otherwise

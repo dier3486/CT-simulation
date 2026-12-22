@@ -122,8 +122,6 @@ if prmflow.pipe.(nodename).pipeline.GPUonoff > 0
 end
 
 status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
 end 
 
 

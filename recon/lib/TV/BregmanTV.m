@@ -33,13 +33,27 @@ BC = TVboundarycond(TVopts);
 
 fclass = classGPU(img0);
 
-% f
-f1 = img0;
-Srange = (f1>=TVopts.Crange(1)) & (f1<=TVopts.Crange(2));
-Nsrang = sum(Srange(:));
-f1(f1<TVopts.Crange(1)) = TVopts.Crange(1);
-f1(f1>TVopts.Crange(2)) = TVopts.Crange(2);
+% f1 is the right vector
+if TVopts.RangeCompress
+    % call hardentanh to cut the f1 by Crange
+    if any(isinf(TVopts.Crange))
+        TVopts.Crange(isinf(TVopts.Crange)) = 1e8.*sign(TVopts.Crange(isinf(TVopts.Crange)));
+        f1 = hardentanh(img0, 1e-6, TVopts.Crange);
+    else
+        C0 = sum(TVopts.Crange)/2;
+        f1 = hardentanh(img0 - C0, 1e-6, TVopts.Crange(2)-C0) + C0;
+    end
+else
+    % cut the f1 by Crange
+    f1 = img0;
+    f1(f1<TVopts.Crange(1)) = TVopts.Crange(1);
+    f1(f1>TVopts.Crange(2)) = TVopts.Crange(2);
+end
 
+% Nsrang (used in normalizaion of error)
+Nsrang = sum((img0(:)>=TVopts.Crange(1)) & (img0(:)<=TVopts.Crange(2)));
+
+% image size
 imgsize = size(img0);
 if length(imgsize) < 3
     imgsize(end+1 : 3) = 1;
@@ -48,6 +62,9 @@ end
 % initial u0
 if isempty(u0)
     u0 = f1;
+else
+    u0(u0<TVopts.Crange(1)) = TVopts.Crange(1);
+    u0(u0>TVopts.Crange(2)) = TVopts.Crange(2);
 end
 
 % initial d b
@@ -74,7 +91,7 @@ for ii = 1 : TVopts.MaxIter
     end
     % delta
     delta(ii) = gather(sqrt(sum((u(:)-u0(:)).^2)./Nsrang));
-    if delta(ii) < TVopts.tol || ii == TVopts.MaxIter
+    if delta(ii) < TVopts.tol %|| ii == TVopts.MaxIter
         break;
     end
     % d b
@@ -85,6 +102,7 @@ if TVopts.MaxIter>1 && delta(end)>delta(end-1)
     warning('TV failed!');
 end
 
-u(~Srange) = img0(~Srange);
+% recover the cutting by Crange
+u = u + img0 - f1;
 
 end

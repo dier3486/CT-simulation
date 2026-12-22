@@ -11,8 +11,8 @@ function [data, bincfg] = packstruct(S, bincfg, outputfile, wora)
 %   data            the bin data to (or did) save in file
 %   bincfg          the returned configure of the data format
 %   write the outputfile
-% NOTE: If you don't know how to get the bincfg, try this: bincfg = readcfgfile(cfgmatchrule(outputfile, cfgpath));
-% where the cfgpath is the folder of the format configure files, ~/IO/standard/;
+% NOTE: If you don't know how to get the bincfg, try this, bincfg = getformatcfg(outputfile, IOstandard);
+% where the IOstandard is the folder of the format configure files, e.g. ~/IO/standard/;
 % But if the bincfg file not exists, you may need to set up it which is used to configre the data format. You may look up the
 % function structbincfg.m for more information.
 
@@ -61,29 +61,38 @@ for ii = 1:repS
     for ifield = 1:length(cfgfields)
         % get field configure
         field_ii = cfgfields{ifield};
-        cfg_ii = bincfg.(field_ii);
+        if isscalar(bincfg)
+            cfg_ii = bincfg.(field_ii);
+        else
+            cfg_ii = bincfg(ii).(field_ii);
+        end
         if ~isstruct(cfg_ii)
             continue
         end
+        
         % number
-        if isempty(cfg_ii.number) || isempty(cfg_ii.size)
-            % get the cfg_ii by structbincfg from S(ii,1)
-            % WARN: it is not a good idea!
-            cfg_tmp = structbincfg(S(ii,1).(field_ii));
-            % what? field_ii is not in S? It's a stupid mistake.
-            if isempty(cfg_ii.number)
-                cfg_ii.number = cfg_tmp.number;
-            end
-            if isempty(cfg_ii.size)
-                cfg_ii.size = cfg_tmp.size;
-            end
-        end
-        fieldsize = cfg_ii.size * cfg_ii.number;
-        if ~isavail(cfg_ii.offset)
-            cfg_ii.offset = offsetcount;
+        % if isempty(cfg_ii.number) || isempty(cfg_ii.size)
+        %     % get the cfg_ii by structbincfg from S(ii,1)
+        %     % WARN: it is not a good idea!
+        %     cfg_tmp = structbincfg(S(ii,1).(field_ii));
+        %     % what? field_ii is not in S? It's a stupid mistake.
+        %     if isempty(cfg_ii.number)
+        %         cfg_ii.number = cfg_tmp.number;
+        %     end
+        %     if isempty(cfg_ii.size)
+        %         cfg_ii.size = cfg_tmp.size;
+        %     end
+        % end
+        % I deleate those codes due they shall be done in structbincfg or clearbincfg.
+        
+        % fieldsize = cfg_ii.size * cfg_ii.number;
+        fieldsize = sum([cfg_ii.size] .* [cfg_ii.number]);
+        if ~isavail(cfg_ii(1).offset)
+            cfg_ii(1).offset = offsetcount;
         else
-            offsetcount = cfg_ii.offset;
+            offsetcount = cfg_ii(1).offset;
         end
+
         % not in S?
         if ~isfield(S, field_ii)
             % offsetcount +=fieldsize；
@@ -96,9 +105,9 @@ for ii = 1:repS
         end
         % pack the field
         if isfield(cfg_ii, 'class')
-            theclass = cfg_ii.class;
+            theclass = cfg_ii(1).class;
         else
-            theclass = cfg_ii.dataclass;
+            theclass = cfg_ii(1).dataclass;
         end
         % % check the size with dataclass % not always true
         % if classsize(lower(theclass)) ~= cfg_ii.size
@@ -111,6 +120,7 @@ for ii = 1:repS
                 Srec = cat(2, S(ii,:).(field_ii));
                 if ~isempty(Srec)
                     Srec = reshape(Srec, [], numS);
+                    1;
                     data = recursepack(Srec, cfg_ii, data, offsetshift + offsetcount);
                 end
             case 'cell'
@@ -144,7 +154,11 @@ for ii = 1:repS
         % offsetcount +=fieldsize；
         offsetcount = offsetcount + fieldsize;
     end
-    offsetshift = offsetshift + bincfg.size;
+    if isscalar(bincfg)
+        offsetshift = offsetshift + bincfg.size;
+    else
+        offsetshift = offsetshift + bincfg(ii).size;
+    end
 end
        
 end

@@ -100,12 +100,17 @@ if ~isempty(pipenodes)
         % ini pipepool
         if status.pipeline.(pipenodes{ii}).pipeline_onoff
             dataflow.pipepool.(pipenodes{ii}) = struct();
-            dataflow.buffer.(pipenodes{ii}) = struct();
+        else
+            dataflow.pipepool.(pipenodes{ii}) = [];
         end
+        % private buffer for the nodes
+        dataflow.buffer.(pipenodes{ii}) = struct();
     end
     % to wake up the first node
     status.pipeline.(pipenodes{1}).sleeping = false;
 end
+% and pipepool of NULL node
+dataflow.pipepool.NULL = [];
 
 % if ~pipeline_onoff, return
 if ~prmflow.protocol.pipelinereplicate
@@ -128,9 +133,6 @@ defaultpooldata.rawdata = single([]);
 
 % default public buffer fields
 status.defaultpool = setdefaultpool(defaultpooldata);
-
-% NULL pool
-dataflow.pipepool.NULL = [];
 
 % % default private buffer fields for the nodes (suggest)
 % status.defaultprivatepool = setdefaultpool(status.defaultpooldata);
@@ -194,7 +196,7 @@ defaultpool.isshotstart = true;
 % defaultpool.ShotEnd = Inf;
 % the function of the ShotEnd is covered by/ the ReadEnd.
 
-% Viewindex if the ReadPoint
+% Viewindex of the ReadPoint
 defaultpool.ReadViewindex = 1;
 
 % Viewindex if the AvailPoint (ReadPoint + AvailNumber - 1)
@@ -229,6 +231,8 @@ defaultpool.resourcetype = 'Matlab';
 % the 'sharedC' will use libpointer to save the data
 % databasis
 defaultpool.databasis = 1;  % 1: real, 2: complex, and maybe 3 or 4
+% datasize (per-view)
+defaultpool.datasize = 0;
 
 % trace record
 defaultpool.trace(1) = poolmirror(defaultpool);

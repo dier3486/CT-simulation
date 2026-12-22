@@ -396,6 +396,10 @@ if pipeline_onoff
         case {'helical', 'halfaxial', 'static', 'conveyor'}
             if ~isavail(dataflow.buffer.(nodename).offspacepool.poolsize)
                 setpoolsize = prmflow.pipe.(nodename).pipeline.currpoolsize;
+                if setpoolsize < 0
+                    % call default poolsize
+                    setpoolsize = prmflow.system.defaultrawpoolsize;
+                end
                 % the offspacepool shall big enough
                 if isavail(setpoolsize) % most not, unless user set it
                     dataflow.buffer.(nodename).offspacepool.poolsize = ...

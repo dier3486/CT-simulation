@@ -163,9 +163,6 @@ if pipeline_onoff
 end
 % done
 
-status.errorcode = 0;
-status.errormsg = [];
-
 end
 
 

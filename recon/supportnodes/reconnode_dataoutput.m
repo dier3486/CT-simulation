@@ -141,7 +141,6 @@ end
                             warning('The corr ID of %s is not couple with the file format version %s!', outputobj, fileversion);
                         end
                         % pack the file
-                        formatcfg = readcfgfile(cfgmatchrule(filename, prmflow.IOstandard));
                         packstruct(dataflow.calibration.(outputobj), formatcfg, filename);
                     end
                 case {'prmflow', 'status'}

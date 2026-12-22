@@ -73,7 +73,7 @@ for iiter = 1:Nitermax
     end
     % rec
     detfix0(:, iiter+1) = detfix(:);
-    % normr
+    % normalize
     norm_detfix = sqrt(mean(detfix(:).^2)) * SDD;
     norm_ddf = sqrt(mean((detfix(:) - detfix0(:, iiter)).^2)) * SDD;
 %     norminf_detfix = max(abs(detfix(:))) * SDD;

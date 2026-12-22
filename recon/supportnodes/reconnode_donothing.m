@@ -33,6 +33,4 @@ if pipeline_onoff
     [dataflow, prmflow, status] = nodepoststep(dataflow, prmflow, status);
 end
 
-status.errorcode = 0;
-status.errormsg = [];
 end

@@ -48,44 +48,48 @@ else
     excludefields = {};
 end
 bufferfields = setdiff(bufferfields, excludefields);
+% return the bufferfields
+prmflow.pipe.(nodename).bufferfields = bufferfields;
 
 % ini buffer
-Npool = length(dataflow.pipepool.(nodename));
-dataflow.buffer.(nodename).pool(1 : Npool) = status.defaultpool;
-% buffer's datafields is bufferfields
-dataflow.buffer.(nodename).pool(1).datafields = bufferfields;
-dataflow.buffer.(nodename).pool(1).databasis = dataflow.pipepool.(nodename)(1).databasis;
-% copy pipepool.data to buffer.data
-dataflow.buffer.(nodename).pool(1).data = struct();
-for ifield = bufferfields
-    if isfield(dataflow.pipepool.(nodename).data, ifield{1})
-        if ~isa(dataflow.pipepool.(nodename)(1).data.(ifield{1}), 'lib.pointer')
-            dataflow.buffer.(nodename).pool(1).data.(ifield{1}) = gather(dataflow.pipepool.(nodename)(1).data.(ifield{1}));
-        else
-            % to gather the lib.pointers
-            datasize = dataflow.pipepool.(nodename)(1).data.([ifield{1}, '_datasize']);
-            databasis = dataflow.pipepool.(nodename)(1).data.([ifield{1}, '_databasis']);
-            if databasis ~= 2
-                dataflow.buffer.(nodename).pool(1).data.(ifield{1}) = zeros(datasize*databasis, 0, 'single');
-            else
-                dataflow.buffer.(nodename).pool(1).data.(ifield{1}) = complex(zeros(datasize, 0, 'single'));
-            end
-            % only single now
-        end
-    else
-        dataflow.buffer.(nodename).pool(1).data.(ifield{1}) = [];
-    end
-end
-% if Npool > 1
-for ii = 2:Npool
-    % mirror the datafields and databasis
-    dataflow.buffer.(nodename).pool(ii).datafields = dataflow.pipepool.(nodename)(ii).datafields;
-    dataflow.buffer.(nodename).pool(ii).databasis = dataflow.pipepool.(nodename)(ii).databasis;
-    % copy (gather) the other pools
-    for ifield = dataflow.pipepool.(nodename)(ii).datafields
-        dataflow.buffer.(nodename).pool(ii).data.(ifield{1}) = gather(dataflow.pipepool.(nodename)(ii).data.(ifield{1}));
-    end
-end
+dataflow.buffer.(nodename).pool = [];
+
+% Npool = length(dataflow.pipepool.(nodename));
+% dataflow.buffer.(nodename).pool(1 : Npool) = status.defaultpool;
+% % buffer's datafields is bufferfields
+% dataflow.buffer.(nodename).pool(1).datafields = bufferfields;
+% dataflow.buffer.(nodename).pool(1).databasis = dataflow.pipepool.(nodename)(1).databasis;
+% % copy pipepool.data to buffer.data
+% dataflow.buffer.(nodename).pool(1).data = struct();
+% for ifield = bufferfields
+%     if isfield(dataflow.pipepool.(nodename).data, ifield{1})
+%         if ~isa(dataflow.pipepool.(nodename)(1).data.(ifield{1}), 'lib.pointer')
+%             dataflow.buffer.(nodename).pool(1).data.(ifield{1}) = gather(dataflow.pipepool.(nodename)(1).data.(ifield{1}));
+%         else
+%             % to gather the lib.pointers
+%             datasize = dataflow.pipepool.(nodename)(1).data.([ifield{1}, '_datasize']);
+%             databasis = dataflow.pipepool.(nodename)(1).data.([ifield{1}, '_databasis']);
+%             if databasis ~= 2
+%                 dataflow.buffer.(nodename).pool(1).data.(ifield{1}) = zeros(datasize*databasis, 0, 'single');
+%             else
+%                 dataflow.buffer.(nodename).pool(1).data.(ifield{1}) = complex(zeros(datasize, 0, 'single'));
+%             end
+%             % only single now
+%         end
+%     else
+%         dataflow.buffer.(nodename).pool(1).data.(ifield{1}) = [];
+%     end
+% end
+% % if Npool > 1
+% for ii = 2:Npool
+%     % mirror the datafields and databasis
+%     dataflow.buffer.(nodename).pool(ii).datafields = dataflow.pipepool.(nodename)(ii).datafields;
+%     dataflow.buffer.(nodename).pool(ii).databasis = dataflow.pipepool.(nodename)(ii).databasis;
+%     % copy (gather) the other pools
+%     for ifield = dataflow.pipepool.(nodename)(ii).datafields
+%         dataflow.buffer.(nodename).pool(ii).data.(ifield{1}) = gather(dataflow.pipepool.(nodename)(ii).data.(ifield{1}));
+%     end
+% end
 
 % GPU on/off
 % default GPU on
@@ -100,7 +104,5 @@ end
 % end
 
 status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
 
 end

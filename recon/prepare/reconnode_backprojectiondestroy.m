@@ -26,11 +26,6 @@ pipeline_onoff = status.pipeline.(nodename).pipeline_onoff;
 % echo onoff
 echo_onoff = status.debug.echo_onoff;
 
-% ini status
-status.jobdone = true;
-status.errorcode = 0;
-status.errormsg = [];
-
 % CUDA on/off
 if ~pipeline_onoff || ~prmflow.pipe.(nodename).pipeline.CUDAonoff
     % nothing to destroy
