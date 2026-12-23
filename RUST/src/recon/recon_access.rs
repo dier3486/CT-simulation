@@ -49,32 +49,35 @@ pub fn recon_access(mut dataflow: Arc<Dataflow>, mut prmflow: Arc<Prmflow>, stat
     // println!("status.pipeline.nodes: {:#?}", status.pipeline.nodes);
     // println!("dataflow.pipepool: {:#?}", dataflow.pipepool);
 
-    // print the members in prmflow.corrtable
-    print_corrtable_members(&prmflow.corrtable);
+    // print the hashmap keys of dataflow.pipepool (no values)
+    println!("dataflow.pipepool keys: {:#?}", dataflow.pipepool.keys());
+
+    // // print the members in prmflow.corrtable
+    // println!("prmflow.corrtable members ({}):", prmflow.corrtable.len());
+    // print_js_members(&prmflow.corrtable);
 
 
 }
 
-fn print_pipeline(pipeline: &StatusPipeLine) {
-    println!("pipeline: {:#?}", pipeline);
-}
+// fn print_pipeline(pipeline: &StatusPipeLine) {
+//     println!("pipeline: {:#?}", pipeline);
+// }
 
-fn print_corrtable_members(corrtable: &serde_json::Map<String, Value>) {
-    println!("prmflow.corrtable members ({}):", corrtable.len());
-    for (nodename, table) in corrtable {
+fn print_js_members(jsmap: &serde_json::Map<String, Value>) {
+    for (nodename, member) in jsmap {
         println!("  [{}]", nodename);
-        match table.as_object() {
+        match member.as_object() {
             Some(obj) => {
                 for (name, value) in obj {
-                    println!("    {}: {}", name, corr_member_summary(value));
+                    println!("    {}: {}", name, js_member_summary(value));
                 }
             }
-            None => println!("    {}", corr_member_summary(table)),
+            None => println!("    {}", js_member_summary(member)),
         }
     }
 }
 
-fn corr_member_summary(value: &Value) -> String {
+fn js_member_summary(value: &Value) -> String {
     match value {
         Value::Null => "null".to_string(),
         Value::Bool(flag) => flag.to_string(),

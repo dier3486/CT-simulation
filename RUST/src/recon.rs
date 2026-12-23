@@ -172,6 +172,7 @@ struct System {
 #[derive(Debug, Clone, Default)]
 struct Protocol {
     protocolname: String,           // dicom: ProtocolName
+    seriesindex: usize,         
     rawdata: String,
     offset: String,
     outputpath: String,
@@ -204,8 +205,10 @@ struct Protocol {
     tablefeedperrotation: f32,      // dicom: TableFeedPerRotation
     imageorientationpatient: Vec<f32>,  // dicom: ImageOrientationPatient
     focalmode: String,     
-    tocarrythepools: bool,  
-    datablock: usize,          
+    tocarrythepools: bool,
+    rawdatasize: usize,
+    datablock: usize,        
+    
 }
 
 impl Protocol {

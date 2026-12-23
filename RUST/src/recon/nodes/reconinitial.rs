@@ -37,7 +37,7 @@ pub fn reconinitial(prmflow: &mut Prmflow, status: &mut Status) {
     }
     // protocol configure 
     if let Some(protocol_cfg) = status.reconcfg.get("protocol") {
-        prmflow.protocol.load_from_json(protocol_cfg, &prmflow.system);
+        prmflow.protocol.load_from_json(protocol_cfg, &prmflow.system, status);
     } else {
         error!("[reconinital] failed to load protocol configure");
         status.jobdone = 0;
@@ -138,11 +138,13 @@ impl System {
 }
 
 impl Protocol {
-    fn load_from_json(&mut self, src: &Value, system: &System) {
+    fn load_from_json(&mut self, src: &Value, system: &System, status: &Status) {
         let logprefix = Some("[reconinital] prmlow.protocol:");
         let a = src.get("protocolname").unwrap_or(&Value::String("".to_string()));
         // protocolname
         src.copy_string_field("protocolname", &mut self.protocolname, Some("".to_string()), logprefix);
+        // seriesindex
+        src.copy_usize_field("seriesindex", &mut self.seriesindex, Some(status.series_index), logprefix);
         // rawdata, offset
         src.copy_string_field("rawdata", &mut self.rawdata, Some("".to_string()), logprefix);
         src.copy_string_field("offset", &mut self.offset, Some("".to_string()), logprefix);
@@ -253,6 +255,8 @@ impl Protocol {
         // tocarrythepools
         // the default is true because the pipelinereplicate is always true.
         src.copy_bool_field("tocarrythepools", &mut self.tocarrythepools, Some(true), logprefix);
+        // rawdatasize
+        src.copy_usize_field("rawdatasize", &mut self.rawdatasize, Some(0), logprefix);
         // datablock, only used in debug
         src.copy_usize_field("datablock", &mut self.datablock, Some(512), logprefix);
     }

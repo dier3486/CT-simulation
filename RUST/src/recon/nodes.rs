@@ -6,6 +6,7 @@ pub mod referencecorr;
 pub mod log2;
 pub mod loadrawdata;
 pub mod donothing;
+pub mod pipelinestuck;
 
 // to use log4rs
 use log::{error, info};
@@ -16,6 +17,7 @@ use crate::recon::pipelinelib::PipeLineParam;
 use crate::recon::nodes::log2::{log2prepare, Log2Param};
 use crate::recon::nodes::loadrawdata::{loadrawdataprepare, LoadRawDataParam};
 use crate::recon::nodes::donothing::{donothingprepare, DoNothingParam};
+use crate::recon::nodes::pipelinestuck::{pipelinestuckprepare, PipelineStuckParam};
 use crate::recon::nodes::aircorr::{aircorrprepare, AirCorrParam};
 use crate::recon::nodes::referencecorr::{referencecorrprepare, ReferenceCorrParam};
 // pub struct ReconNode (String);
@@ -28,6 +30,7 @@ impl StatusNode{
             "log2" => NodeParam::Log2(Log2Param::default()),
             "loadrawdata" => NodeParam::LoadRawData(LoadRawDataParam::default()),
             "donothing" => NodeParam::DoNothing(DoNothingParam::default()),
+            "pipelinestuck" => NodeParam::PipelineStuck(PipelineStuckParam::default()),
             "air" | "aircorr" => NodeParam::AirCorr(AirCorrParam::new()),
             "reference" | "referencecorr" => NodeParam::Reference(ReferenceCorrParam::new()),
             _ => NodeParam::None,
@@ -45,6 +48,7 @@ impl StatusNode{
             "log2" => log2prepare(dataflow, prmflow, status),
             "loadrawdata" => loadrawdataprepare(dataflow, prmflow, status),
             "donothing" => donothingprepare(dataflow, prmflow, status),
+            "pipelinestuck" => pipelinestuckprepare(dataflow, prmflow, status),
             "air" | "aircorr" => aircorrprepare(dataflow, prmflow, status),
             "reference" | "referencecorr" => referencecorrprepare(dataflow, prmflow, status),
             _ => true,
@@ -59,6 +63,7 @@ pub(crate) enum NodeParam {
     Log2(Log2Param),
     LoadRawData(LoadRawDataParam),
     DoNothing(DoNothingParam),
+    PipelineStuck(PipelineStuckParam),
     AirCorr(AirCorrParam),
     Reference(ReferenceCorrParam),
     None,
@@ -77,6 +82,7 @@ impl NodeParam {
             NodeParam::Log2(log2) => log2.load_from_json(src),
             NodeParam::LoadRawData(loadrawdata) => loadrawdata.load_from_json(src),
             NodeParam::DoNothing(donothing) => donothing.load_from_json(src),
+            NodeParam::PipelineStuck(pipelinestuck) => pipelinestuck.load_from_json(src),
             NodeParam::AirCorr(aircorr) => aircorr.load_from_json(src),
             NodeParam::Reference(reference) => reference.load_from_json(src),
             _ => (),
@@ -88,6 +94,7 @@ impl NodeParam {
             NodeParam::Log2(param) => Some(&mut param.pipeline),
             NodeParam::LoadRawData(param) => Some(&mut param.pipeline),
             NodeParam::DoNothing(param) => Some(&mut param.pipeline),
+            NodeParam::PipelineStuck(param) => Some(&mut param.pipeline),
             NodeParam::AirCorr(param) => Some(&mut param.pipeline),
             NodeParam::Reference(param) => Some(&mut param.pipeline),
             NodeParam::None => None,
@@ -99,6 +106,7 @@ impl NodeParam {
             NodeParam::Log2(param) => Some(&param.pipeline),
             NodeParam::LoadRawData(param) => Some(&param.pipeline),
             NodeParam::DoNothing(param) => Some(&param.pipeline),
+            NodeParam::PipelineStuck(param) => Some(&param.pipeline),
             NodeParam::AirCorr(param) => Some(&param.pipeline),
             NodeParam::Reference(param) => Some(&param.pipeline),
             NodeParam::None => None,

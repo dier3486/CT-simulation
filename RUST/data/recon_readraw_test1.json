@@ -1,0 +1,52 @@
+{
+"configure": {
+	"path": {
+		"corr": "D:\\DigitalBay\\WuYing\\Data\\20250306\\cali",
+		"system": "D:\\DigitalBay\\WuYing\\CT3.1\\"
+		},
+	"recon": {
+		"rawdata": "",
+		"offset": "",
+		"IOstandard": "D:\\DigitalBay\\WuYing\\IOstandard\\",
+		"outputpath": "original",
+		"system": "$system\\configure\\reconsystem.json",
+		"protocol": {
+			"protocolname": "recon test2",
+			"scan": "Helical",
+			"collimator": "32x1.5",
+			"bowtie": 0,
+			"focalspot": 1,
+			"focalsize": 1,
+			"KV": 160,
+			"mA": 3,
+			"mA_air": 3,
+			"viewperrot": 720,
+			"rotationspeed": 0.41379310344827586,
+			"rotationdirect": 1,
+			"viewnumber": 5760,
+			"integrationtime": 640,
+			"startangle": 0,
+			"startcouch": 0,
+			"shotnumber": 1,
+			"shotcouchstep": 0,
+			"couchheight": 0,
+			"couchspeed": 200,
+			"gantrytilt": 0,
+			"rawdatastyle": "24bit",
+			"imageincrement": 1.0,
+			"imagesize": [600, 420],
+			"reconFOV": 420,
+			"seriesindex": 1,
+			"rawdatasize": 57325
+			},
+		"pipe": {
+			"Log2": "",
+			"Air": "",
+			"Reference": {
+				"refpixel": 16
+				},
+			"pipelinestuck": ""
+			}
+		}
+	}
+}
