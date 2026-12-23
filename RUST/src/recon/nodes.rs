@@ -12,10 +12,10 @@ pub mod pipelinestuck;
 use log::{error, info};
 use serde_json::{Value, Map};
 
-use crate::recon::{Dataflow, Prmflow, Status, StatusNode};
+use crate::recon::{CurrentStatus, Dataflow, Prmflow, Status, StatusNode};
 use crate::recon::pipelinelib::PipeLineParam;
 use crate::recon::nodes::log2::{log2prepare, log2run, Log2Param};
-use crate::recon::nodes::loadrawdata::{loadrawdataprepare, loadrawdatarun, LoadRawDataParam};
+use crate::recon::nodes::loadrawdata::{loadrawdataprepare, loadrawdatarun, LoadRawDataParam, LoadRawDataBuffer};
 use crate::recon::nodes::donothing::{donothingprepare, donothingrun, DoNothingParam};
 use crate::recon::nodes::pipelinestuck::{pipelinestuckprepare, pipelinestuckrun, PipelineStuckParam};
 use crate::recon::nodes::aircorr::{aircorrprepare, aircorrrun, AirCorrParam};
@@ -55,7 +55,7 @@ impl StatusNode{
             // Note: without prepare is acceptable, just like donothing node.
         }
     }
-    pub(crate) fn run(&self, dataflow: &Dataflow, prmflow: &mut Prmflow, status: &mut Status) {
+    pub(crate) fn run(&self, dataflow: &Dataflow, prmflow: &Prmflow, status: &mut CurrentStatus) {
         match self.reconnode.as_str() {
             "log2" => log2run(dataflow, prmflow, status),
             "loadrawdata" | "readrawdata" | "readraw" => loadrawdatarun(dataflow, prmflow, status),
@@ -124,6 +124,18 @@ impl NodeParam {
             NodeParam::Reference(param) => Some(&param.pipeline),
             NodeParam::None => None,
         }
+    }
+}
+
+#[derive(Debug)]
+pub(crate) enum NodeBuffer {
+    LoadRawData(LoadRawDataBuffer),
+    None,
+}
+
+impl Default for NodeBuffer {
+    fn default() -> Self {
+        Self::None
     }
 }
 

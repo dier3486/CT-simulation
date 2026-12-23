@@ -3,7 +3,7 @@ use log::error;
 
 use crate::recon::pipelinelib::PipeLineParam;
 use crate::recon::{
-    n32, CurrentJobPipeline, Dataflow, PipePool, PoolData, Prmflow, RawData, RawHead, Status,
+    n32, CurrentStatus, Dataflow, PipePool, PoolData, Prmflow, RawData, RawHead, Status,
 };
 
 fn n32_i32(v: n32) -> i32 {
@@ -53,14 +53,35 @@ fn pool_arc(dataflow: &Dataflow, key: &(String, String)) -> Option<std::sync::Ar
     dataflow.pipepool.get(key).and_then(|pools| pools.first().cloned())
 }
 
+fn current_pool_key(dataflow: &Dataflow, nodename: &str) -> (String, String) {
+    dataflow
+        .pipepool
+        .keys()
+        .find(|(write, read)| read == nodename && write != nodename)
+        .cloned()
+        .unwrap_or_else(|| (nodename.to_string(), nodename.to_string()))
+}
+
+fn nextnode_of(dataflow: &Dataflow, status: &CurrentStatus) -> String {
+    if !status.nextnode.is_empty() && status.nextnode != "NULL" {
+        return status.nextnode.clone();
+    }
+    dataflow
+        .pipepool
+        .keys()
+        .find(|(write, read)| write == &status.nodename && read != &status.nodename)
+        .map(|(_, read)| read.clone())
+        .unwrap_or_else(|| "NULL".to_string())
+}
+
 fn pipeprm_of<'a>(prmflow: &'a Prmflow, nodename: &str) -> Option<&'a PipeLineParam> {
     prmflow.pipe.nodes.get(nodename).and_then(|n| n.pipelineprm())
 }
 
-pub(crate) fn nodepriostep(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &mut Status) {
+pub(crate) fn nodepriostep(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut CurrentStatus) {
     let nodename = status.nodename.clone();
-    status.currentjob.torunpoststep = true;
-    status.currentjob.topass = false;
+    status.torunpoststep = true;
+    status.topass = false;
 
     let Some(pipeprm) = pipeprm_of(prmflow, &nodename).cloned() else {
         status.jobdone = 1;
@@ -68,16 +89,15 @@ pub(crate) fn nodepriostep(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &
     };
 
     if !pipeprm.priostep {
-        status.currentjob.pipeline.readnumber = 0;
-        status.currentjob.pipeline.writenumber = 0;
-        status.currentjob.pipeline.newAvail = 0;
-        status.currentjob.pipeline.jobdone = 1;
+        status.pipeline.readnumber = 0;
+        status.pipeline.writenumber = 0;
+        status.pipeline.newAvail = 0;
         status.jobdone = 1;
         return;
     }
 
-    let curr_key = pool_key(&nodename, &status.pipeline, true);
-    let nextnode = status.pipeline.get_next_nodename(&nodename);
+    let curr_key = current_pool_key(dataflow, &nodename);
+    let nextnode = nextnode_of(dataflow, status);
     let next_key = if nextnode == "NULL" {
         None
     } else {
@@ -97,25 +117,23 @@ pub(crate) fn nodepriostep(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &
             &mut currpool,
             next_guard.as_deref_mut(),
             &pipeprm,
-            &mut status.currentjob.pipeline,
+            status,
         );
     }
 
-    status.jobdone = status.currentjob.pipeline.jobdone;
     if status.jobdone == 0 {
-        status.errorcode = status.currentjob.pipeline.errorcode;
         status.errormessage = format!(
             "Priostep of node {} error due to {}",
-            nodename, status.currentjob.pipeline.errormsg
+            nodename, status.errormessage
         );
-        status.currentjob.topass = true;
+        status.topass = true;
         return;
     }
     if status.jobdone == 3 || status.jobdone == 6 {
-        status.currentjob.topass = true;
+        status.topass = true;
     }
 
-    status.currentjob.nextnode = nextnode.clone();
+    status.nextnode = nextnode.clone();
     let carrynode = if let Some(next_arc) = next_arc.as_ref() {
         let nextpool = next_arc.lock().unwrap();
         if nextpool.iscarried {
@@ -126,10 +144,10 @@ pub(crate) fn nodepriostep(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &
     } else {
         nextnode.clone()
     };
-    status.currentjob.carrynode = carrynode.clone();
+    status.carrynode = carrynode.clone();
 
     if pipeprm.kernellevel == 0 && !pipeprm.iscarried {
-        let datatoread = status.currentjob.pipeline.readnumber;
+        let datatoread = status.pipeline.readnumber;
         if datatoread > 0 {
             if let Some(next_arc) = next_arc.as_ref() {
                 let carry_arc = {
@@ -172,24 +190,24 @@ pub(crate) fn nodepriostep(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &
                     status.jobdone = 0;
                     status.errorcode = -301;
                     status.errormessage = "The data copy in prio-step was stucked!".to_string();
-                    status.currentjob.topass = true;
+                    status.topass = true;
                 }
             }
         }
     }
 }
 
-pub(crate) fn nodepoststep(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &mut Status) {
+pub(crate) fn nodepoststep(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut CurrentStatus) {
     let nodename = status.nodename.clone();
     let Some(pipeprm) = pipeprm_of(prmflow, &nodename) else {
         return;
     };
-    if !pipeprm.poststep || !status.currentjob.torunpoststep {
+    if !pipeprm.poststep || !status.torunpoststep {
         return;
     }
 
-    let nextnode = status.pipeline.get_next_nodename(&nodename);
-    let curr_key = pool_key(&nodename, &status.pipeline, true);
+    let nextnode = nextnode_of(dataflow, status);
+    let curr_key = current_pool_key(dataflow, &nodename);
     let next_key = if nextnode == "NULL" {
         None
     } else {
@@ -201,15 +219,15 @@ pub(crate) fn nodepoststep(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &
     let next_arc = next_key.as_ref().and_then(|key| pool_arc(dataflow, key));
 
     if let Some(next_arc) = next_arc.as_ref() {
-        if status.currentjob.pipeline.isshotstart {
+        if status.pipeline.isshotstart {
             next_arc.lock().unwrap().isshotstart = false;
         }
     }
 
-    let readnumber = status.currentjob.pipeline.readnumber;
-    let writenumber = status.currentjob.pipeline.writenumber;
-    let new_avail = status.currentjob.pipeline.newAvail;
-    let nexpand = status.currentjob.pipeline.Nexpand;
+    let readnumber = status.pipeline.readnumber;
+    let writenumber = status.pipeline.writenumber;
+    let new_avail = status.pipeline.newAvail;
+    let nexpand = status.pipeline.Nexpand;
 
     {
         let mut currpool = curr_arc.lock().unwrap();
@@ -254,7 +272,7 @@ fn poolpriostep(
     currpool: &mut PipePool,
     mut nextpool: Option<&mut PipePool>,
     pipeprm: &PipeLineParam,
-    jobstatus: &mut CurrentJobPipeline,
+    status: &mut CurrentStatus,
 ) {
     let nodetype = nodetype_tail(&pipeprm.nodetype);
     let lcurr = pipeprm.viewrely;
@@ -265,10 +283,10 @@ fn poolpriostep(
 
     if let Some(next) = nextpool.as_deref() {
         if next.WriteStuck {
-            jobstatus.readnumber = 0;
-            jobstatus.writenumber = 0;
-            jobstatus.newAvail = 0;
-            jobstatus.jobdone = 6;
+            status.pipeline.readnumber = 0;
+            status.pipeline.writenumber = 0;
+            status.pipeline.newAvail = 0;
+            status.jobdone = 6;
             return;
         }
     }
@@ -281,13 +299,13 @@ fn poolpriostep(
         e = (-l.0, -l.1);
     }
 
-    jobstatus.isshotstart = if let Some(next) = nextpool.as_deref() {
+    status.pipeline.isshotstart = if let Some(next) = nextpool.as_deref() {
         next.isshotstart
     } else {
         currpool.ReadPoint == currpool.ReadStart
     };
 
-    if jobstatus.isshotstart {
+    if status.pipeline.isshotstart {
         currpool.recycled = false;
         let ns_curr = n32_i32(currpool.ReadEnd) - n32_i32(currpool.ReadStart) + 1;
         let mut ns_in = if q.1 == 0 { 0 } else { ns_curr * q.0 / q.1 };
@@ -315,7 +333,7 @@ fn poolpriostep(
                     }
                     "NULL" => {}
                     other => {
-                        nodetype_error(jobstatus, other);
+                        nodetype_error(status, other);
                         return;
                     }
                 }
@@ -328,9 +346,9 @@ fn poolpriostep(
                         if pipeprm.iscarried {
                             next.WriteStart = currpool.ReadStart;
                             if n32_i32(next.WriteStart) < 0.max(e.0) {
-                                jobstatus.jobdone = 0;
-                                jobstatus.errorcode = -303;
-                                jobstatus.errormsg = "can not carry the node due to viewextra.".to_string();
+                                status.jobdone = 0;
+                                status.errorcode = -303;
+                                status.errormessage = "can not carry the node due to viewextra.".to_string();
                                 return;
                             }
                         } else {
@@ -348,7 +366,7 @@ fn poolpriostep(
                     }
                     "NULL" => {}
                     other => {
-                        nodetype_error(jobstatus, other);
+                        nodetype_error(status, other);
                         return;
                     }
                 }
@@ -367,7 +385,7 @@ fn poolpriostep(
                     }
                     "NULL" => {}
                     other => {
-                        nodetype_error(jobstatus, other);
+                        nodetype_error(status, other);
                         return;
                     }
                 }
@@ -389,38 +407,38 @@ fn poolpriostep(
                 }
                 "A.1.S" | "NULL" => {}
                 other => {
-                    nodetype_error(jobstatus, other);
+                    nodetype_error(status, other);
                     return;
                 }
             }
         }
-        jobstatus.Index_in = (0, 0);
-        jobstatus.Index_out = (0, 0);
+        status.pipeline.Index_in = (0, 0);
+        status.pipeline.Index_out = (0, 0);
     }
 
-    jobstatus.minlimit = match nodetype {
+    status.pipeline.minlimit = match nodetype {
         "H.0.N" | "H.0.G" | "H.0.S" | "H.1.N" | "H.1.G" | "A.0.N" | "A.0.G" | "A.0.S" | "A.1.N" | "A.1.G"
         | "NULL" => n32_i32(pipeprm.inputminlimit),
         "H.1.S" | "A.1.S" => n32_i32(pipeprm.inputminlimit) + lcurr.0 + lcurr.1,
         other => {
-            nodetype_error(jobstatus, other);
+            nodetype_error(status, other);
             return;
         }
     };
 
     if pipeprm.kernellevel == 0 {
-        jobstatus.Index_in.0 = if let Some(next) = nextpool.as_deref() {
+        status.pipeline.Index_in.0 = if let Some(next) = nextpool.as_deref() {
             n32_i32(next.WritePoint)
         } else {
             n32_i32(currpool.ReadPoint)
         };
     } else if pipeprm.kernellevel == 1 {
-        jobstatus.Index_in.0 = n32_i32(currpool.ReadPoint);
+        status.pipeline.Index_in.0 = n32_i32(currpool.ReadPoint);
     }
 
     if let Some(next) = nextpool.as_deref() {
         let avail_number = n32_i32(next.AvailPoint) - n32_i32(next.ReadPoint) + 1;
-        jobstatus.Index_out.0 = match nodetype {
+        status.pipeline.Index_out.0 = match nodetype {
             "H.0.N" | "H.0.G" | "H.0.S" | "A.0.S" => {
                 (n32_i32(next.WritePoint) - l.1).max(n32_i32(next.WritePoint) - l.1 - avail_number)
             }
@@ -429,26 +447,26 @@ fn poolpriostep(
             "A.0.N" | "A.0.G" => n32_i32(next.WritePoint) - l.1,
             "NULL" => 0,
             other => {
-                nodetype_error(jobstatus, other);
+                nodetype_error(status, other);
                 return;
             }
         };
-        jobstatus.Do2i = match nodetype {
+        status.pipeline.Do2i = match nodetype {
             "H.0.N" | "H.0.G" | "H.1.N" | "H.1.G" | "H.0.S" | "A.0.S" => (-l.1).max(-l.1 - avail_number),
             "H.1.S" | "A.1.S" => l.0,
             "A.0.N" | "A.0.G" | "A.1.N" | "A.1.G" => -l.1,
             "NULL" => 0,
             other => {
-                nodetype_error(jobstatus, other);
+                nodetype_error(status, other);
                 return;
             }
         };
     }
 
     if nextpool.as_deref().map(|n| n.circulatemode).unwrap_or(true) {
-        jobstatus.Nexpand = 0;
+        status.pipeline.Nexpand = 0;
     } else if let Some(next) = nextpool.as_deref() {
-        jobstatus.Nexpand = match nodetype {
+        status.pipeline.Nexpand = match nodetype {
             "H.0.N" | "H.0.G" => {
                 l.0 * i32::from(n32_i32(next.WriteEnd) + e.1 > n32_i32(next.poolsize) - 1)
             }
@@ -458,31 +476,31 @@ fn poolpriostep(
             "H.0.S" | "NULL" => 0,
             "H.1.S" => -l.0 - l.1,
             other => {
-                nodetype_error(jobstatus, other);
+                nodetype_error(status, other);
                 return;
             }
         };
     }
 
-    if jobstatus.isshotstart {
+    if status.pipeline.isshotstart {
         match nodetype {
             "H.0.N" | "H.0.G" | "H.1.N" | "H.1.G" => {
                 let e1 = if q.0 == 0 { 0 } else { (e.0 * q.1 + q.0 - 1) / q.0 };
-                jobstatus.minlimit = jobstatus.minlimit.max(1 - e1);
+                status.pipeline.minlimit = status.pipeline.minlimit.max(1 - e1);
             }
             "H.0.S" => {
                 let e1 = if q.0 == 0 { 0 } else { (e.0 * q.1 + q.0 - 1) / q.0 };
-                jobstatus.minlimit = jobstatus.minlimit.max(1 - e1 + lcurr.1);
+                status.pipeline.minlimit = status.pipeline.minlimit.max(1 - e1 + lcurr.1);
             }
             "H.1.S" | "A.0.N" | "A.0.G" | "A.0.S" | "A.1.N" | "A.1.G" | "A.1.S" | "NULL" => {}
             other => {
-                nodetype_error(jobstatus, other);
+                nodetype_error(status, other);
                 return;
             }
         }
         if nodetype == "H.1.S" && nextpool.is_some() {
-            jobstatus.Index_out.0 = 0;
-            jobstatus.Do2i = -e.0;
+            status.pipeline.Index_out.0 = 0;
+            status.pipeline.Do2i = -e.0;
         }
     }
 
@@ -490,9 +508,9 @@ fn poolpriostep(
         || (currpool.WriteEnd.is_pos_infinity() && false);
     if ishotend1 {
         if nodetype == "H.0.S" && !currpool.circulatemode {
-            jobstatus.Nexpand = 0.max(e.1);
+            status.pipeline.Nexpand = 0.max(e.1);
         } else if nodetype == "H.1.S" {
-            jobstatus.Nexpand = e.1 - l.0;
+            status.pipeline.Nexpand = e.1 - l.0;
         }
         if nextpool.is_some()
             && ((currpool.circulatemode && !nextpool.as_deref().unwrap().circulatemode) || nodetype == "A.1.S")
@@ -501,7 +519,7 @@ fn poolpriostep(
         }
     }
     if !ishotend1 {
-        jobstatus.Nexpand += nexp;
+        status.pipeline.Nexpand += nexp;
     }
 
     let curr_avail = n32_i32(currpool.AvailPoint) - n32_i32(currpool.ReadPoint) + 1;
@@ -511,18 +529,18 @@ fn poolpriostep(
         check_number,
         pipeprm.viewrescale,
         pipeprm.viewcommon,
-        jobstatus.Nexpand,
+        status.pipeline.Nexpand,
         ishotend1,
     );
-    jobstatus.Ninres = m;
+    status.pipeline.Ninres = m;
 
-    if n < jobstatus.minlimit && !ishotend1 {
-        jobstatus.readnumber = 0;
-        jobstatus.writenumber = 0;
-        jobstatus.newAvail = 0;
+    if n < status.pipeline.minlimit && !ishotend1 {
+        status.pipeline.readnumber = 0;
+        status.pipeline.writenumber = 0;
+        status.pipeline.newAvail = 0;
         let viewcommon = n32_i32(pipeprm.viewcommon).max(1);
         let curr_avail_common = (curr_avail / viewcommon) * viewcommon;
-        jobstatus.jobdone = if curr_avail_common < jobstatus.minlimit { 3 } else { 6 };
+        status.jobdone = if curr_avail_common < status.pipeline.minlimit { 3 } else { 6 };
         return;
     }
 
@@ -532,23 +550,23 @@ fn poolpriostep(
         match nodetype {
             "H.0.N" | "H.0.G" | "H.0.S" | "H.1.N" | "H.1.G" | "A.0.N" | "A.0.G" | "A.0.S" | "A.1.N" | "A.1.G" => {
                 if w2we < m {
-                    jobstatus.jobdone = 0;
-                    jobstatus.errorcode = -302;
-                    jobstatus.errormsg = "outof writable range.".to_string();
+                    status.jobdone = 0;
+                    status.errorcode = -302;
+                    status.errormessage = "outof writable range.".to_string();
                     return;
                 }
             }
             "H.1.S" | "A.1.S" => {
                 if w2we < m - l.0 - l.1 {
-                    jobstatus.jobdone = 0;
-                    jobstatus.errorcode = -302;
-                    jobstatus.errormsg = "outof writable range.".to_string();
+                    status.jobdone = 0;
+                    status.errorcode = -302;
+                    status.errormessage = "outof writable range.".to_string();
                     return;
                 }
             }
             "NULL" => {}
             other => {
-                nodetype_error(jobstatus, other);
+                nodetype_error(status, other);
                 return;
             }
         }
@@ -556,29 +574,29 @@ fn poolpriostep(
 
     match nodetype {
         "H.0.N" | "H.0.G" | "H.0.S" | "H.1.N" | "H.1.G" | "A.0.N" | "A.0.G" | "A.0.S" | "A.1.N" | "A.1.G" => {
-            jobstatus.readnumber = n;
-            jobstatus.writenumber = m;
-            jobstatus.newAvail = m;
+            status.pipeline.readnumber = n;
+            status.pipeline.writenumber = m;
+            status.pipeline.newAvail = m;
         }
         "H.1.S" | "A.1.S" => {
-            jobstatus.readnumber = n - lcurr.0 - lcurr.1;
-            jobstatus.writenumber = m - l.0 - l.1;
-            jobstatus.newAvail = m - l.0 - l.1;
+            status.pipeline.readnumber = n - lcurr.0 - lcurr.1;
+            status.pipeline.writenumber = m - l.0 - l.1;
+            status.pipeline.newAvail = m - l.0 - l.1;
         }
         "NULL" => {
-            jobstatus.readnumber = n;
-            jobstatus.writenumber = 0;
-            jobstatus.newAvail = 0;
+            status.pipeline.readnumber = n;
+            status.pipeline.writenumber = 0;
+            status.pipeline.newAvail = 0;
         }
         other => {
-            nodetype_error(jobstatus, other);
+            nodetype_error(status, other);
             return;
         }
     }
 
-    jobstatus.Index_in.1 = jobstatus.Index_in.0 + n - 1;
+    status.pipeline.Index_in.1 = status.pipeline.Index_in.0 + n - 1;
     if let Some(next) = nextpool.as_deref() {
-        jobstatus.Index_out.1 = match nodetype {
+        status.pipeline.Index_out.1 = match nodetype {
             "H.0.N" | "H.0.G" => (n32_i32(next.WritePoint) + m + l.0 - 1).min(n32_i32(next.WriteEnd) + e.1),
             "H.1.N" | "H.1.G" => {
                 (n32_i32(next.WritePoint) + m + l.0 + l.1 - 1).min(n32_i32(next.WriteEnd) + l.1 + e.1)
@@ -589,78 +607,78 @@ fn poolpriostep(
             "A.1.N" | "A.1.G" => n32_i32(next.WritePoint) + m + l.0 + l.1 - 1,
             "NULL" => 0,
             other => {
-                nodetype_error(jobstatus, other);
+                nodetype_error(status, other);
                 return;
             }
         };
     }
 
-    jobstatus.isshotend = if nextpool.is_some() {
-        (w2we == jobstatus.writenumber) && ishotend1
+    status.pipeline.isshotend = if nextpool.is_some() {
+        (w2we == status.pipeline.writenumber) && ishotend1
     } else {
         currpool.WritePoint == currpool.WriteEnd
     };
 
-    if nextpool.is_some() && jobstatus.isshotend {
+    if nextpool.is_some() && status.pipeline.isshotend {
         match nodetype {
             "H.0.N" | "H.0.G" | "H.0.S" | "H.1.N" | "H.1.G" | "H.1.S" => {
-                jobstatus.newAvail += l.1 + e.1;
+                status.pipeline.newAvail += l.1 + e.1;
             }
             "A.0.N" | "A.0.G" | "A.0.S" | "A.1.N" | "A.1.G" => {
-                jobstatus.newAvail += l.0 + l.1;
+                status.pipeline.newAvail += l.0 + l.1;
             }
             "A.1.S" | "NULL" => {}
             other => {
-                nodetype_error(jobstatus, other);
+                nodetype_error(status, other);
                 return;
             }
         }
         if pipeprm.relystrategy == 2 {
             if let Some(next) = nextpool.as_deref() {
-                jobstatus.Index_out.1 = match nodetype {
+                status.pipeline.Index_out.1 = match nodetype {
                     "H.0.S" => n32_i32(next.WriteEnd) + e.1,
                     "H.1.S" => n32_i32(next.WriteEnd) + e.1 + l.1,
                     "A.0.S" => n32_i32(next.WriteEnd) + l.0,
                     "A.1.S" => n32_i32(next.WriteEnd),
                     "NULL" => 0,
                     other => {
-                        nodetype_error(jobstatus, other);
+                        nodetype_error(status, other);
                         return;
                     }
                 };
             }
         }
         if nodetype == "H.1.S" || nodetype == "A.1.S" {
-            jobstatus.readnumber = n;
+            status.pipeline.readnumber = n;
         }
         if n != curr_avail {
-            jobstatus.readnumber = curr_avail;
+            status.pipeline.readnumber = curr_avail;
         }
     }
 
     if let Some(next) = nextpool.as_deref() {
-        if jobstatus.newAvail > 0 {
-            jobstatus.Index_avail = (
+        if status.pipeline.newAvail > 0 {
+            status.pipeline.Index_avail = (
                 (n32_i32(next.AvailPoint) + 1).max(0),
-                (n32_i32(next.AvailPoint) + jobstatus.newAvail).max(0),
+                (n32_i32(next.AvailPoint) + status.pipeline.newAvail).max(0),
             );
         } else {
-            jobstatus.Index_avail = (n32_i32(next.AvailPoint) + 1, n32_i32(next.AvailPoint));
+            status.pipeline.Index_avail = (n32_i32(next.AvailPoint) + 1, n32_i32(next.AvailPoint));
         }
     }
 
-    if jobstatus.readnumber == curr_avail {
-        jobstatus.jobdone = 1;
+    if status.pipeline.readnumber == curr_avail {
+        status.jobdone = 1;
         if let Some(next) = nextpool.as_deref() {
-            if n32_i32(next.AvailPoint) + jobstatus.newAvail < n32_i32(next.ReadPoint) {
-                jobstatus.jobdone = 4;
+            if n32_i32(next.AvailPoint) + status.pipeline.newAvail < n32_i32(next.ReadPoint) {
+                status.jobdone = 4;
             }
         }
     } else {
-        jobstatus.jobdone = 2;
+        status.jobdone = 2;
         if let Some(next) = nextpool.as_deref() {
-            if n32_i32(next.AvailPoint) + jobstatus.newAvail < n32_i32(next.ReadPoint) {
-                jobstatus.jobdone = 7;
+            if n32_i32(next.AvailPoint) + status.pipeline.newAvail < n32_i32(next.ReadPoint) {
+                status.jobdone = 7;
             }
         }
     }
@@ -721,10 +739,10 @@ fn checkreadingnum(
     }
 }
 
-fn nodetype_error(jobstatus: &mut CurrentJobPipeline, nodetype: &str) {
-    jobstatus.jobdone = 0;
-    jobstatus.errorcode = -309;
-    jobstatus.errormsg = format!("illeagal nodetype {}.", nodetype);
+fn nodetype_error(status: &mut CurrentStatus, nodetype: &str) {
+    status.jobdone = 0;
+    status.errorcode = -309;
+    status.errormessage = format!("illeagal nodetype {}.", nodetype);
 }
 
 fn pool_slot(index: i32, poolsize: i32, circulate: bool) -> Option<usize> {
@@ -922,26 +940,12 @@ fn copy_bytes(
     }
 }
 
-pub(crate) fn run_donothing_node(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &mut Status) {
-    let pipeline_onoff = status
-        .pipeline
-        .get_node(&status.nodename)
-        .map(|n| n.pipeline_onoff)
-        .unwrap_or(true);
-    status.currentjob.pipeline_onoff = pipeline_onoff;
-
-    if pipeline_onoff {
-        nodepriostep(dataflow, prmflow, status);
-        if status.currentjob.topass {
-            return;
-        }
-    } else {
-        status.jobdone = 1;
+pub(crate) fn run_donothing_node(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut CurrentStatus) {
+    nodepriostep(dataflow, prmflow, status);
+    if status.topass {
+        return;
     }
-
-    if pipeline_onoff {
-        nodepoststep(dataflow, prmflow, status);
-    }
+    nodepoststep(dataflow, prmflow, status);
 }
 
 fn sub_point(point: n32, n: i32) -> n32 {

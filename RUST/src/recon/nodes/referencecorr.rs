@@ -2,13 +2,13 @@
 use serde_json::{Value, Map};
 
 use crate::IO::config::JsonMapExt;
-use crate::recon::{Dataflow, Prmflow, Status, pipelinelib::PipeLineParam};
+use crate::recon::{CurrentStatus, Dataflow, Prmflow, Status, pipelinelib::PipeLineParam};
 
 pub(crate) fn referencecorrprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow, status: &mut Status) -> bool {
     true
 }
 
-pub(crate) fn referencecorrrun(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &mut Status) {
+pub(crate) fn referencecorrrun(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut CurrentStatus) {
     crate::recon::pipelinelib::nodestep::run_donothing_node(dataflow, prmflow, status);
 }
 

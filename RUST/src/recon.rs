@@ -24,7 +24,7 @@ pub struct Status {
     seriesdone: bool,
     torestart: bool,
     nodename: String,
-    currentjob: CurrentStatus,
+    currentjob: Vec<Arc<Mutex<CurrentStatus>>>,
     errorcode: i32,
     errormessage: String,
     jobdone: usize,
@@ -63,7 +63,7 @@ impl Status{
                 self.seriesdone = false;
                 self.torestart = false;
                 self.nodename = "".to_string();
-                self.currentjob = CurrentStatus::default();
+                //self.currentjob = CurrentStatus::default();
                 self.pipeline = StatusPipeLine::new();
                 return false
             } else {
@@ -77,12 +77,15 @@ impl Status{
 
 #[derive(Debug, Clone)]
 pub struct CurrentStatus {
-    pub pipeline_onoff: bool,
+    pub nodename: String,
     pub topass: bool,
     pub torunpoststep: bool,
     pub nextnode: String,
     pub carrynode: String,
     pub pipeline: CurrentJobPipeline,
+    pub jobdone: usize,
+    pub errorcode: i32,
+    pub errormessage: String,
 }
 
 #[derive(Debug, Clone)]
@@ -99,20 +102,20 @@ pub(crate) struct CurrentJobPipeline {
     pub Ninres: i32,
     pub minlimit: i32,
     pub Do2i: i32,
-    pub jobdone: usize,
-    pub errorcode: i32,
-    pub errormsg: String,
 }
 
 impl Default for CurrentStatus {
     fn default() -> Self {
         Self {
-            pipeline_onoff: true,
             topass: false,
+            nodename: "".to_string(),
             torunpoststep: true,
             nextnode: "NULL".to_string(),
             carrynode: "NULL".to_string(),
             pipeline: CurrentJobPipeline::default(),
+            jobdone: 0,
+            errorcode: 0,
+            errormessage: String::new(),
         }
     }
 }
@@ -132,9 +135,9 @@ impl Default for CurrentJobPipeline {
             Ninres: 0,
             minlimit: 1,
             Do2i: 0,
-            jobdone: 0,
-            errorcode: 0,
-            errormsg: String::new(),
+            // jobdone: 0,
+            // errorcode: 0,
+            // errormsg: String::new(),
         }
     }
 }
@@ -222,6 +225,7 @@ struct System {
     corrpath: String,
     corrext: String,
     detector: Value,
+    inputbuffersize: usize,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -263,27 +267,33 @@ struct Protocol {
     tocarrythepools: bool,
     rawdatasize: usize,
     datablock: usize,
-    viewnumber: usize,
-    shotnumber: usize,
+    startshot: n32,
+    shotnumber: n32,
+    startview: n32,
+    viewnumber: n32,
     viewperrot: usize,
     rawdatastyle: String,
-    startview: usize,
+    
+    online: bool,
 }
 
 #[derive(Debug, Clone, Default)]
 struct PrmRaw {
-    startview: usize,
-    viewnumber: usize,
-    Nview: usize,
-    Nblock: usize,
-    iblock: usize,
-    datablocksize: Vec<usize>,
-    viewread: usize,
-    filereadpoint: usize,
+    startview: n32,
+    viewnumber: n32,
+    Nview: n32,
+    restartview: n32,
+    online: bool,
+    // Nblock: usize,
+    // iblock: usize,
+    // datablocksize: Vec<usize>,
+    // viewread: usize,
+    // filereadpoint: n32,
     rawdatastyle: String,
+    rawdatasize: usize,
     Npixel: usize,
     Nslice: usize,
-    formatversion: String,
+    // formatversion: String,
 }
 
 impl Protocol {
@@ -302,8 +312,8 @@ impl Protocol {
 #[derive(Debug, Clone, Default)]
 struct Dataflow{
     pipepool: HashMap<(String, String), Vec<Arc<Mutex<PipePool>>>>,
-    // the type of bufferresource should be defined by the nodes, TODO: to be implemented
-    bufferresource: HashMap<String, Arc<Mutex<PoolData>>>,
+    // node-private buffers, registered by nodes that use them
+    bufferresource: HashMap<String, Arc<Mutex<nodes::NodeBuffer>>>,
 }
 
 impl Dataflow {
@@ -756,6 +766,9 @@ impl n32 {
         } else {
             None
         }
+    }
+    pub fn to_usize(self, default: usize) -> usize {
+        self.get().map(|n| n.max(0) as usize).unwrap_or(default)
     }
     pub fn is_nan(self) -> bool {
         self.0 == Self::NAN.0

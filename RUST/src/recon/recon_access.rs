@@ -1,9 +1,12 @@
 use std::fmt::{Debug, Pointer};
 use std::io::{self, Write};
 use std::sync::Arc;
+use std::thread;
 
 // to use log4rs
 use log::{error, info, trace, warn};
+
+
 
 // pub
 use crate::recon::nodes::reconinitial::reconinitial;
@@ -41,44 +44,64 @@ pub fn recon_access(mut dataflow: Arc<Dataflow>, mut prmflow: Arc<Prmflow>, stat
     // pipeline prepare
     status.nodename = "pipelineprepare".to_string();
     pipelineprepare(Arc::make_mut(&mut dataflow), Arc::make_mut(&mut prmflow), status);
-    if pipelineconsole(status, 0.0) {
-        println!("loadrawdata viewread={}", prmflow.raw.viewread);
-        crate::recon::pipelinelib::nodestep::print_pool_points(&dataflow);
-        return;
-    }
+    // if pipelineconsole(status, 0.0) {
+    //     println!("loadrawdata viewread={}", prmflow.raw.viewread);
+    //     crate::recon::pipelinelib::nodestep::print_pool_points(&dataflow);
+    //     return;
+    // }
 
-    // serial kick-off for this prio/post job; parallel dispatch waits
-    let mut steps = 0;
-    while steps < 512 {
-        let Some(nodename) = next_ready_node(status) else {
-            break;
-        };
-        status.nodename = nodename.clone();
-        status.currentjob = crate::recon::CurrentStatus::default();
-        let reconnode = status
-            .pipeline
-            .get_node(&nodename)
-            .cloned();
-        let t0 = Instant::now();
-        if let Some(node) = reconnode {
-            node.run(
-                &dataflow,
-                Arc::make_mut(&mut prmflow),
-                status,
-            );
-        }
-        let timecost = t0.elapsed().as_secs_f32() * 1000.0;
-        if matches!(status.jobdone, 1 | 2 | 4 | 5) {
-            crate::recon::pipelinelib::nodestep::recycle_node_pool(&dataflow, status);
-        }
-        if pipelineconsole(status, timecost) {
-            break;
-        }
-        steps += 1;
+    // test, just call  the readrawdata node once
+    status.nodename = "readrawdata".to_string();
+    let currentjob = Arc::clone(status.currentjob.first().unwrap());
+    {
+        let mut job = currentjob.lock().unwrap();
+        job.nodename = status.nodename.clone();
     }
+    let dataflow_job = Arc::clone(&dataflow);
+    let prmflow_job = Arc::clone(&prmflow);
+    let handle = thread::spawn(move || {
+        let mut currentjob = currentjob.lock().unwrap();
+        crate::recon::nodes::loadrawdata::loadrawdatarun(&dataflow_job, &prmflow_job, &mut currentjob);
+    });
+    handle.join().unwrap();
 
-    println!("loadrawdata viewread={}", prmflow.raw.viewread);
-    crate::recon::pipelinelib::nodestep::print_pool_points(&dataflow);
+
+
+    // // serial kick-off for this prio/post job; parallel dispatch waits
+    // let mut steps = 0;
+    // while steps < 512 {
+    //     let Some(nodename) = next_ready_node(status) else {
+    //         break;
+    //     };
+    //     status.nodename = nodename.clone();
+    //     status.currentjob = crate::recon::CurrentStatus::default();
+    //     let reconnode = status
+    //         .pipeline
+    //         .get_node(&nodename)
+    //         .cloned();
+    //     let t0 = Instant::now();
+    //     if let Some(node) = reconnode {
+    //         if let Some(job) = status.currentjob.first() {
+    //             let mut currentjob = job.lock().unwrap();
+    //             node.run(
+    //                 &dataflow,
+    //                 &prmflow,
+    //                 &mut currentjob,
+    //             );
+    //         }
+    //     }
+    //     let timecost = t0.elapsed().as_secs_f32() * 1000.0;
+    //     if matches!(status.jobdone, 1 | 2 | 4 | 5) {
+    //         crate::recon::pipelinelib::nodestep::recycle_node_pool(&dataflow, status);
+    //     }
+    //     if pipelineconsole(status, timecost) {
+    //         break;
+    //     }
+    //     steps += 1;
+    // }
+
+    // println!("loadrawdata viewread={}", prmflow.raw.viewread);
+    // crate::recon::pipelinelib::nodestep::print_pool_points(&dataflow);
 
     // // print the members in prmflow.corrtable
     // println!("prmflow.corrtable members ({}):", prmflow.corrtable.len());

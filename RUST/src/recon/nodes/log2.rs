@@ -1,13 +1,13 @@
 // air corretion
 use serde_json::{Value, Map};
 
-use crate::recon::{Dataflow, Prmflow, Status, pipelinelib::PipeLineParam};
+use crate::recon::{CurrentStatus, Dataflow, Prmflow, Status, pipelinelib::PipeLineParam};
 
 pub(crate) fn log2prepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow, status: &mut Status) -> bool {
     true
 }
 
-pub(crate) fn log2run(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &mut Status) {
+pub(crate) fn log2run(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut CurrentStatus) {
     crate::recon::pipelinelib::nodestep::run_donothing_node(dataflow, prmflow, status);
 }
 

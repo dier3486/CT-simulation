@@ -3,8 +3,9 @@ use regex::Regex;
 use serde_json::Value;
 use std::f32::consts::PI;
 use std::path::Path;
+use std::sync::{Arc, Mutex};
 
-use super::super::{n32, Dataflow, Prmflow, Protocol, Status, StatusPipeLine, System};
+use super::super::{n32, CurrentStatus, Dataflow, Prmflow, Protocol, Status, StatusPipeLine, System};
 use crate::IO::config::JsonMapExt;
 // use crate::recon::pipelinelib::{
 //     copy_bool_field, copy_f32_field, copy_f32tuple_field, copy_i32_field, copy_n32_field,
@@ -88,6 +89,11 @@ pub fn reconinitial(prmflow: &mut Prmflow, status: &mut Status) {
         prmflow.pipe.load_from_json(pipe.as_object().unwrap());
     }
 
+    let maxthreads = 2; // tmp, I will set it in prmflow.system.maxthreads later
+    for index in 0..maxthreads {
+        status.currentjob.push(Arc::new(Mutex::new(CurrentStatus::default())));
+    }
+
 
     // test
     // println!("status.pipeline: {:#?}", status.pipeline);
@@ -143,6 +149,8 @@ impl System {
         src.copy_string_field("detector_corr", &mut self.detector_corr, Some("".to_string()), logprefix);
         src.copy_string_field("corrpath", &mut self.corrpath, Some("".to_string()), logprefix);
         src.copy_string_field("corrext", &mut self.corrext, Some(".corr".to_string()), logprefix);
+        // inputbuffersize
+        src.copy_usize_field("inputbuffersize", &mut self.inputbuffersize, Some(1024), logprefix);
     }
 }
 
@@ -269,11 +277,14 @@ impl Protocol {
         // datablock, only used in debug
         src.copy_usize_field("datablock", &mut self.datablock, Some(512), logprefix);
         // viewnumber is views per shot; helical uses one shot
-        src.copy_usize_field("viewnumber", &mut self.viewnumber, Some(0), logprefix);
-        src.copy_usize_field("shotnumber", &mut self.shotnumber, Some(1), logprefix);
+        src.copy_n32_field("startview", &mut self.startview, Some(n32::ZERO), logprefix);
+        src.copy_n32_field("startshot", &mut self.startshot, Some(n32::ZERO), logprefix);
+        src.copy_n32_field("viewnumber", &mut self.viewnumber, Some(n32::ZERO), logprefix);
+        src.copy_n32_field("shotnumber", &mut self.shotnumber, Some(n32::ZERO), logprefix);
         src.copy_usize_field("viewperrot", &mut self.viewperrot, Some(0), logprefix);
         src.copy_string_field("rawdatastyle", &mut self.rawdatastyle, Some("24bit".to_string()), logprefix);
-        src.copy_usize_field("startview", &mut self.startview, Some(1), logprefix);
+        // online
+        src.copy_bool_field("online", &mut self.online, Some(false), logprefix);
     }
 }
 
