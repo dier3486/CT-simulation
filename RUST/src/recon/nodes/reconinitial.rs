@@ -38,6 +38,15 @@ pub fn reconinitial(prmflow: &mut Prmflow, status: &mut Status) {
     // protocol configure 
     if let Some(protocol_cfg) = status.reconcfg.get("protocol") {
         prmflow.protocol.load_from_json(protocol_cfg, &prmflow.system, status);
+        // MATLAB copies recon-level rawdata/offset onto protocol.rawdata
+        if let Some(rawdata) = status.reconcfg.get("rawdata").and_then(|v| v.as_str()) {
+            if !rawdata.is_empty() {
+                prmflow.protocol.rawdata = rawdata.to_string();
+            }
+        }
+        if let Some(offset) = status.reconcfg.get("offset").and_then(|v| v.as_str()) {
+            prmflow.protocol.offset = offset.to_string();
+        }
     } else {
         error!("[reconinital] failed to load protocol configure");
         status.jobdone = 0;
@@ -259,6 +268,12 @@ impl Protocol {
         src.copy_usize_field("rawdatasize", &mut self.rawdatasize, Some(0), logprefix);
         // datablock, only used in debug
         src.copy_usize_field("datablock", &mut self.datablock, Some(512), logprefix);
+        // viewnumber is views per shot; helical uses one shot
+        src.copy_usize_field("viewnumber", &mut self.viewnumber, Some(0), logprefix);
+        src.copy_usize_field("shotnumber", &mut self.shotnumber, Some(1), logprefix);
+        src.copy_usize_field("viewperrot", &mut self.viewperrot, Some(0), logprefix);
+        src.copy_string_field("rawdatastyle", &mut self.rawdatastyle, Some("24bit".to_string()), logprefix);
+        src.copy_usize_field("startview", &mut self.startview, Some(1), logprefix);
     }
 }
 
@@ -274,8 +289,12 @@ impl StatusPipeLine {
             error!("[reconinital] status.pipeline has not been reseted before pipelineinitial");
             return true;
         }
-        // check the loadrawdata node
-        if !pipe.as_object().unwrap().contains_key("loadrawdata") {
+        // check the loadrawdata node (could be named readrawdata / readraw)
+        let has_raw_reader = pipe.as_object().unwrap().keys().any(|key| {
+            let name = key.split('_').next().unwrap_or(key).to_ascii_lowercase();
+            name == "loadrawdata" || name == "readrawdata" || name == "readraw"
+        });
+        if !has_raw_reader {
             self.push("loadrawdata".to_string()); 
         }
         // loop the pipeline nodes configure

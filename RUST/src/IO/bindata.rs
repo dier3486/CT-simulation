@@ -128,7 +128,7 @@ fn find_ignore_case(dir: &Path, filename: &str) -> Option<String> {
     None
 }
 
-fn unwrap_bincfg(cfg: &Value) -> Result<&Map<String, Value>, Box<dyn Error>> {
+pub(crate) fn unwrap_bincfg(cfg: &Value) -> Result<&Map<String, Value>, Box<dyn Error>> {
     let obj = cfg
         .as_object()
         .ok_or("IOstandard cfg is not an object")?;
@@ -420,6 +420,7 @@ fn number_to_i64(n: &Number, what: &str, field: &str) -> Result<i64, Box<dyn Err
 /// MATLAB index forms like `$(1)` are ignored; a vector uses its first element.
 /// Operators accept integers and n32 only.
 pub fn eval_expr(expr: &str, current: &Map<String, Value>) -> Result<i64, String> {
+    let expr = strip_matlab_casts(expr);
     let mut parser = ExprParser {
         chars: expr.chars().collect(),
         pos: 0,
@@ -431,6 +432,14 @@ pub fn eval_expr(expr: &str, current: &Map<String, Value>) -> Result<i64, String
         return Err(format!("unexpected trailing text in '{}'", expr));
     }
     n32_to_i64(value)
+}
+
+fn strip_matlab_casts(expr: &str) -> String {
+    let mut out = expr.to_string();
+    for cast in ["int32", "uint32", "int16", "uint16", "int8", "uint8", "double", "single"] {
+        out = out.replace(&format!("{}(", cast), "(");
+    }
+    out
 }
 
 fn n32_to_i64(v: n32) -> Result<i64, String> {
@@ -641,6 +650,161 @@ fn value_to_n32(value: &Value, name: &str) -> Result<n32, String> {
             Err(format!("field '{}' is not an integer/n32", name))
         }
     }
+}
+
+/// One packed raw view after IOstandard unpack.
+pub struct UnpackedRawView {
+    pub header: Map<String, Value>,
+    pub rawdata: Vec<f32>,
+}
+
+/// Unpack `nview` packed records. Nested Struct fields are skipped; `RawData` is returned as f32.
+pub fn unpack_raw_views(
+    bytes: &[u8],
+    bincfg: &Map<String, Value>,
+    viewbytes: usize,
+    nview: usize,
+) -> Result<Vec<UnpackedRawView>, Box<dyn Error>> {
+    if viewbytes == 0 {
+        return Err("raw view size is 0".into());
+    }
+    let mut views = Vec::with_capacity(nview);
+    for i in 0..nview {
+        let offset = i.saturating_mul(viewbytes);
+        if offset + viewbytes > bytes.len() {
+            break;
+        }
+        views.push(unpack_raw_record(bytes, bincfg, offset, offset + viewbytes)?);
+    }
+    Ok(views)
+}
+
+fn unpack_raw_record(
+    bytes: &[u8],
+    bincfg: &Map<String, Value>,
+    rec_offset: usize,
+    rec_end: usize,
+) -> Result<UnpackedRawView, Box<dyn Error>> {
+    let mut header = Map::new();
+    let mut rawdata = Vec::new();
+    let mut running = 0usize;
+
+    for (field, cfg) in bincfg {
+        if META_KEYS.iter().any(|k| field.eq_ignore_ascii_case(k)) {
+            continue;
+        }
+        let Some(fcfg) = cfg.as_object() else {
+            continue;
+        };
+        let class_cfg = fcfg
+            .get("class")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        if class_cfg.eq_ignore_ascii_case("struct") {
+            continue;
+        }
+
+        let field_size = decode_cfg_number(fcfg.get("size"), &header, "size", field)?;
+        let field_number = decode_cfg_number(fcfg.get("number"), &header, "number", field)?;
+        let field_offset = match fcfg.get("offset") {
+            None | Some(Value::Null) => running,
+            Some(v) if is_empty_cfg_number(v) => running,
+            Some(v) => {
+                let n = decode_value_number(v, &header, "offset", field)?;
+                if n < 0 {
+                    return Err(format!("negative offset of field {}", field).into());
+                }
+                n as usize
+            }
+        };
+        if field_number < 0 || field_size < 0 {
+            return Err(format!("illegal size/number of field {}", field).into());
+        }
+
+        let nbytes = (field_size as usize).saturating_mul(field_number as usize);
+        let abs_off = rec_offset + field_offset;
+        running = field_offset + nbytes;
+        if field_number == 0 || nbytes == 0 {
+            header.insert(field.clone(), empty_value(&class_cfg, field_number as usize));
+            continue;
+        }
+        if abs_off + nbytes > rec_end || abs_off + nbytes > bytes.len() {
+            return Err(format!("field {} exceeds the binary record", field).into());
+        }
+
+        let class = resolve_field_class(&class_cfg, &header);
+        if field.eq_ignore_ascii_case("RawData") {
+            rawdata = read_rawdata_f32(
+                bytes,
+                abs_off,
+                &class,
+                field_size as usize,
+                field_number as usize,
+            )?;
+            header.insert(
+                field.clone(),
+                Value::Number((field_number as u64).into()),
+            );
+        } else {
+            let value = read_field(bytes, abs_off, &class, field_size as usize, field_number as usize)?;
+            header.insert(field.clone(), value);
+        }
+    }
+
+    Ok(UnpackedRawView { header, rawdata })
+}
+
+fn resolve_field_class(class: &str, header: &Map<String, Value>) -> String {
+    let trimmed = class.trim();
+    if trimmed.starts_with('[') {
+        let bpp = header
+            .get("bytes_per_pixel")
+            .and_then(|v| v.as_u64().or_else(|| v.as_i64().map(|n| n.max(0) as u64)))
+            .unwrap_or(0);
+        if bpp > 0 {
+            return format!("uint{}", bpp * 8);
+        }
+    }
+    trimmed.to_string()
+}
+
+fn read_rawdata_f32(
+    bytes: &[u8],
+    offset: usize,
+    class: &str,
+    size: usize,
+    number: usize,
+) -> Result<Vec<f32>, Box<dyn Error>> {
+    let class_l = class.to_ascii_lowercase();
+    let mut out = Vec::with_capacity(number);
+    for i in 0..number {
+        let off = offset + i * size;
+        let value = match class_l.as_str() {
+            "uint24" => {
+                let end = off + 3;
+                if end > bytes.len() {
+                    return Err("read beyond binary data".into());
+                }
+                let slice = &bytes[off..end];
+                ((slice[0] as u32) | ((slice[1] as u32) << 8) | ((slice[2] as u32) << 16)) as f32
+            }
+            "single" => {
+                let end = off + 4;
+                if end > bytes.len() {
+                    return Err("read beyond binary data".into());
+                }
+                f32::from_le_bytes(bytes[off..end].try_into()?)
+            }
+            _ => read_one(bytes, off, &class_l, size)?
+                .as_f64()
+                .or_else(|| read_one(bytes, off, &class_l, size).ok().and_then(|v| v.as_u64().map(|n| n as f64)))
+                .or_else(|| read_one(bytes, off, &class_l, size).ok().and_then(|v| v.as_i64().map(|n| n as f64)))
+                .unwrap_or(0.0) as f32,
+        };
+        out.push(value);
+    }
+    Ok(out)
 }
 
 #[cfg(test)]

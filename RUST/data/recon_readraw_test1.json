@@ -5,7 +5,7 @@
 		"system": "D:\\DigitalBay\\WuYing\\CT3.1\\"
 		},
 	"recon": {
-		"rawdata": "",
+		"rawdata": "D:\\share\\data\\WY\\CT31#3\\2026-5-18民航模体数据\\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw",
 		"offset": "",
 		"IOstandard": "D:\\DigitalBay\\WuYing\\IOstandard\\",
 		"outputpath": "original",

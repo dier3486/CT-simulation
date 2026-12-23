@@ -24,7 +24,7 @@ pub struct Status {
     seriesdone: bool,
     torestart: bool,
     nodename: String,
-    currentjob: Vec<Arc<Mutex<CurrentStatus>>>, // shall be a struct later
+    currentjob: CurrentStatus,
     errorcode: i32,
     errormessage: String,
     jobdone: usize,
@@ -63,7 +63,7 @@ impl Status{
                 self.seriesdone = false;
                 self.torestart = false;
                 self.nodename = "".to_string();
-                self.currentjob = Vec::new();
+                self.currentjob = CurrentStatus::default();
                 self.pipeline = StatusPipeLine::new();
                 return false
             } else {
@@ -75,15 +75,68 @@ impl Status{
     }
 }
 
-#[derive(Debug, Clone, Default)]
-struct CurrentStatus {
-    jobstatus: usize,
-    nodename: String,
-    nodeindex: usize,
-    jobdone: usize,
-    timecost: f32,
-    pipeprm: StatusNode,
-    
+#[derive(Debug, Clone)]
+pub struct CurrentStatus {
+    pub pipeline_onoff: bool,
+    pub topass: bool,
+    pub torunpoststep: bool,
+    pub nextnode: String,
+    pub carrynode: String,
+    pub pipeline: CurrentJobPipeline,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct CurrentJobPipeline {
+    pub readnumber: i32,
+    pub writenumber: i32,
+    pub newAvail: i32,
+    pub Nexpand: i32,
+    pub isshotstart: bool,
+    pub isshotend: bool,
+    pub Index_in: (i32, i32),
+    pub Index_out: (i32, i32),
+    pub Index_avail: (i32, i32),
+    pub Ninres: i32,
+    pub minlimit: i32,
+    pub Do2i: i32,
+    pub jobdone: usize,
+    pub errorcode: i32,
+    pub errormsg: String,
+}
+
+impl Default for CurrentStatus {
+    fn default() -> Self {
+        Self {
+            pipeline_onoff: true,
+            topass: false,
+            torunpoststep: true,
+            nextnode: "NULL".to_string(),
+            carrynode: "NULL".to_string(),
+            pipeline: CurrentJobPipeline::default(),
+        }
+    }
+}
+
+impl Default for CurrentJobPipeline {
+    fn default() -> Self {
+        Self {
+            readnumber: 0,
+            writenumber: 0,
+            newAvail: 0,
+            Nexpand: 0,
+            isshotstart: false,
+            isshotend: false,
+            Index_in: (0, 0),
+            Index_out: (0, 0),
+            Index_avail: (0, 0),
+            Ninres: 0,
+            minlimit: 1,
+            Do2i: 0,
+            jobdone: 0,
+            errorcode: 0,
+            errormsg: String::new(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -95,6 +148,7 @@ pub struct Prmflow {
     iostandard: String,
     corrpath: String,
     corrtable: Map<String, Value>,
+    raw: PrmRaw,
 }
 
 // prmflow
@@ -108,6 +162,7 @@ impl Prmflow {
             iostandard: String::new(),
             corrpath: String::new(),
             corrtable: Map::new(),
+            raw: PrmRaw::default(),
         }
     }
 }
@@ -207,8 +262,28 @@ struct Protocol {
     focalmode: String,     
     tocarrythepools: bool,
     rawdatasize: usize,
-    datablock: usize,        
-    
+    datablock: usize,
+    viewnumber: usize,
+    shotnumber: usize,
+    viewperrot: usize,
+    rawdatastyle: String,
+    startview: usize,
+}
+
+#[derive(Debug, Clone, Default)]
+struct PrmRaw {
+    startview: usize,
+    viewnumber: usize,
+    Nview: usize,
+    Nblock: usize,
+    iblock: usize,
+    datablocksize: Vec<usize>,
+    viewread: usize,
+    filereadpoint: usize,
+    rawdatastyle: String,
+    Npixel: usize,
+    Nslice: usize,
+    formatversion: String,
 }
 
 impl Protocol {
@@ -239,9 +314,9 @@ impl Dataflow {
         }
         let nextnodename = pipeline.get_next_nodename(nodename);
         if nextnodename != "NULL" {
-            self.pipepool.get(&(nodename.clone(), nextnodename.clone())).unwrap()[idx].lock().ok()
+            self.pipepool.get(&(nodename.clone(), nextnodename.clone()))?.get(idx)?.lock().ok()
         } else {
-            self.pipepool.get(&(nodename.clone(), nodename.clone())).unwrap()[idx].lock().ok()
+            None
         }
     }
     // get the previous pool guard
@@ -319,7 +394,7 @@ impl PipePool {
             ReadPoint: n32::ZERO,
             ReadStart: n32::ZERO,
             ReadEnd: n32::INFINITY,
-            AvailPoint: n32::ZERO,      // NOTE: in matlab it is 0 and here is also 0, though their start index is different.
+            AvailPoint: n32::new(-1),   // 0-based last available index; -1 means the pool is empty
             recylestrategy: 1,
             warningstage: n32::INFINITY,
             keepbottom: n32::ZERO,
@@ -371,16 +446,16 @@ impl PipePool {
             Some("CPU") => {
                 match &mut self.data {
                     PoolData::Raw(raw) => {
-                        // rawhead is a Vec<RawHead> in length poolsize
-                        raw.rawhead = Vec::with_capacity(n);
-                        // rawdata is a Vec<f32> in length poolsize * datasize * databasis
-                        raw.rawdata = Vec::with_capacity(n.saturating_mul(self.datasize).saturating_mul(self.databasis));
+                        raw.rawhead = vec![RawHead::default(); n];
+                        raw.rawdata = vec![0.0; n.saturating_mul(self.datasize).saturating_mul(self.databasis.max(1))];
                     }
                     PoolData::Image(img) => {
-                        // imagehead is a Vec<ImageHead> in length poolsize
-                        img.imagehead = Vec::with_capacity(n);
-                        // image is a Vec<f32> in length poolsize * datasize * databasis
-                        img.image = Vec::with_capacity(n.saturating_mul(self.datasize).saturating_mul(self.databasis));
+                        img.imagehead = vec![ImageHead::default(); n];
+                        img.image = vec![0.0; n.saturating_mul(self.datasize).saturating_mul(self.databasis.max(1))];
+                    }
+                    PoolData::InputBuffer(buf) => {
+                        let viewbytes = if self.datasize == 0 { 1 } else { self.datasize };
+                        buf.data = vec![0; n.saturating_mul(viewbytes)];
                     }
                     PoolData::None => {}
                 }
@@ -400,6 +475,7 @@ enum PoolData {
     Raw(Box<RawData>),
     // #[default]
     Image(Box<ImageData>),
+    InputBuffer(Box<InputBuffer>),
     // Calibration(CalibrationData),
     #[default]
     None,
@@ -412,6 +488,14 @@ impl PoolData {
     fn newimage() -> Self {
         PoolData::Image(Box::new(ImageData::default()))
     }
+    fn newinputbuffer() -> Self {
+        PoolData::InputBuffer(Box::new(InputBuffer::default()))
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+struct InputBuffer {
+    data: Vec<u8>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -424,8 +508,13 @@ struct RawData {
 // the RawHead shall be extern "C" struct
 struct RawHead{
     ReadingNumber: i64,
-    // TODO: to be implemented
-
+    ShotNumber: i64,
+    IntegrationTime: i64,
+    AngleEncoder: i64,
+    TableEncoder: i64,
+    TableGear: i64,
+    mA: f32,
+    KV: f32,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -616,6 +705,7 @@ struct StatusNode {
     prevnode: String,
     priority: i32,
     sleeping: bool,
+    pipeline_onoff: bool,
     prepared: bool,
     running: bool,
     destroyed: bool,
@@ -634,6 +724,7 @@ impl StatusNode {
         node.nextnode = "NULL".to_string();
         node.prevnode = "NULL".to_string();
         node.sleeping = true;
+        node.pipeline_onoff = true;
         node
     }
 

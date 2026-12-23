@@ -1,4 +1,5 @@
 pub mod threadpool;
+pub mod nodestep;
 // to use log4rs
 use log::{error, info};
 use serde_json::{Map, Value};
@@ -92,6 +93,7 @@ pub struct PipeLineParam {
     pub currdatabasis: i32,           // 0 default, 1 real, 2 complex, 3 3-basis, 4 quaternion
     pub nextdatabasis: i32,           // 0 default, 1 real, 2 complex, 3 3-basis, 4 quaternion
     pub cudaonoff: bool,
+    pub nodetype: String,
 }
 
 impl Default for PipeLineParam {
@@ -134,6 +136,7 @@ impl Default for PipeLineParam {
             currdatabasis: 0,
             nextdatabasis: 0,
             cudaonoff: false,
+            nodetype: "NULL".to_string(),
         }
     }
 }

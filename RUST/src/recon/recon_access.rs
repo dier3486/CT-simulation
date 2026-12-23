@@ -41,16 +41,44 @@ pub fn recon_access(mut dataflow: Arc<Dataflow>, mut prmflow: Arc<Prmflow>, stat
     // pipeline prepare
     status.nodename = "pipelineprepare".to_string();
     pipelineprepare(Arc::make_mut(&mut dataflow), Arc::make_mut(&mut prmflow), status);
+    if pipelineconsole(status, 0.0) {
+        println!("loadrawdata viewread={}", prmflow.raw.viewread);
+        crate::recon::pipelinelib::nodestep::print_pool_points(&dataflow);
+        return;
+    }
 
-    // pipeline kick off
+    // serial kick-off for this prio/post job; parallel dispatch waits
+    let mut steps = 0;
+    while steps < 512 {
+        let Some(nodename) = next_ready_node(status) else {
+            break;
+        };
+        status.nodename = nodename.clone();
+        status.currentjob = crate::recon::CurrentStatus::default();
+        let reconnode = status
+            .pipeline
+            .get_node(&nodename)
+            .cloned();
+        let t0 = Instant::now();
+        if let Some(node) = reconnode {
+            node.run(
+                &dataflow,
+                Arc::make_mut(&mut prmflow),
+                status,
+            );
+        }
+        let timecost = t0.elapsed().as_secs_f32() * 1000.0;
+        if matches!(status.jobdone, 1 | 2 | 4 | 5) {
+            crate::recon::pipelinelib::nodestep::recycle_node_pool(&dataflow, status);
+        }
+        if pipelineconsole(status, timecost) {
+            break;
+        }
+        steps += 1;
+    }
 
-    //test 
-    // println!("prmflow.pipe: {:#?}", prmflow.pipe);
-    // println!("status.pipeline.nodes: {:#?}", status.pipeline.nodes);
-    // println!("dataflow.pipepool: {:#?}", dataflow.pipepool);
-
-    // print the hashmap keys of dataflow.pipepool (no values)
-    println!("dataflow.pipepool keys: {:#?}", dataflow.pipepool.keys());
+    println!("loadrawdata viewread={}", prmflow.raw.viewread);
+    crate::recon::pipelinelib::nodestep::print_pool_points(&dataflow);
 
     // // print the members in prmflow.corrtable
     // println!("prmflow.corrtable members ({}):", prmflow.corrtable.len());
@@ -89,6 +117,21 @@ fn js_member_summary(value: &Value) -> String {
             obj.keys().cloned().collect::<Vec<_>>().join(", ")
         ),
     }
+}
+
+fn next_ready_node(status: &Status) -> Option<String> {
+    let mut best: Option<(i32, String)> = None;
+    for (name, index) in status.pipeline.pipelinehash.iter() {
+        let node = &status.pipeline.nodes[*index];
+        if node.sleeping || name == "NULL" {
+            continue;
+        }
+        match &best {
+            Some((priority, _)) if node.priority <= *priority => {}
+            _ => best = Some((node.priority, name.clone())),
+        }
+    }
+    best.map(|(_, name)| name)
 }
 
 fn pipelineconsole(status: &mut Status, current_timecost: f32) -> bool {

@@ -7,6 +7,10 @@ pub(crate) fn donothingprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow, s
     true
 }
 
+pub(crate) fn donothingrun(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &mut Status) {
+    crate::recon::pipelinelib::nodestep::run_donothing_node(dataflow, prmflow, status);
+}
+
 #[derive(Debug, Clone, Default)]
 pub(crate) struct DoNothingParam {
     donothing: bool,

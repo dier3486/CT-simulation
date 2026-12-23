@@ -7,6 +7,10 @@ pub(crate) fn aircorrprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow, sta
     true
 }
 
+pub(crate) fn aircorrrun(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &mut Status) {
+    crate::recon::pipelinelib::nodestep::run_donothing_node(dataflow, prmflow, status);
+}
+
 #[derive(Debug, Clone, Default)]
 pub(crate) struct AirCorrParam {
     aircorr: bool,

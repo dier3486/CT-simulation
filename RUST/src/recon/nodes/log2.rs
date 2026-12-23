@@ -7,6 +7,10 @@ pub(crate) fn log2prepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow, status
     true
 }
 
+pub(crate) fn log2run(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &mut Status) {
+    crate::recon::pipelinelib::nodestep::run_donothing_node(dataflow, prmflow, status);
+}
+
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Log2Param {
     log2: bool,

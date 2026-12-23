@@ -158,8 +158,32 @@ pub fn pipelineprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow, status: &
                     if prevpool.poolsize == n32::new(-1) {
                         prevpool.poolsize = n32::new(prmflow.system.defaultrawpoolsize as i32);
                     }
+                    if prevpool.datasize == 0 {
+                        if let Some(detector) = prmflow.system.detector.as_object() {
+                            let npixel = detector.get("Npixel").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
+                            let nslice = detector
+                                .get("Nmergedslice")
+                                .or_else(|| detector.get("Nslice"))
+                                .and_then(|v| v.as_u64())
+                                .unwrap_or(0) as usize;
+                            if npixel > 0 && nslice > 0 {
+                                prevpool.datasize = npixel.saturating_mul(nslice);
+                            }
+                        }
+                    }
                     if matches!(prevpool.data, PoolData::None) {
                         prevpool.data = PoolData::newraw();
+                    }
+                }
+                "inputbuffer" => {
+                    if prevpool.poolsize == n32::new(-1) {
+                        prevpool.poolsize = n32::new(prmflow.system.defaultrawpoolsize as i32);
+                    }
+                    if prmflow.protocol.rawdatasize > 0 {
+                        prevpool.datasize = prmflow.protocol.rawdatasize;
+                    }
+                    if matches!(prevpool.data, PoolData::None) {
+                        prevpool.data = PoolData::newinputbuffer();
                     }
                 }
                 "image" => {
@@ -203,6 +227,46 @@ pub fn pipelineprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow, status: &
     }
 
     
+    // nodetype from circulate mode, kernel level, and rely strategy
+    let nodenames: Vec<(String, String)> = status
+        .pipeline
+        .pipelinehash
+        .iter()
+        .map(|(name, index)| (name.clone(), status.pipeline.nodes[*index].nextnode.clone()))
+        .collect();
+    for (nodename, nextnode) in nodenames {
+        let nodetype = if nextnode == "NULL" {
+            "NULL".to_string()
+        } else {
+            let curr_circ = dataflow
+                .prevpool_guard(&nodename, &status.pipeline, 0)
+                .map(|pool| pool.circulatemode)
+                .unwrap_or(false);
+            let next_circ = dataflow
+                .prevpool_guard(&nextnode, &status.pipeline, 0)
+                .map(|pool| pool.circulatemode)
+                .unwrap_or(false);
+            let pipeprm = prmflow.pipe.nodes.get(&nodename).and_then(|n| n.pipelineprm());
+            let kernellevel = pipeprm.map(|p| p.kernellevel).unwrap_or(0).clamp(0, 1);
+            let relystrategy = pipeprm.map(|p| p.relystrategy).unwrap_or(0).min(2);
+            format!(
+                "{}-{}.{}.{}",
+                if curr_circ { "A" } else { "H" },
+                if next_circ { "A" } else { "H" },
+                kernellevel,
+                ["N", "G", "S"][relystrategy as usize]
+            ).to_string()
+        };
+        if let Some(pipeprm) = prmflow
+            .pipe
+            .nodes
+            .get_mut(&nodename)
+            .and_then(|n| n.pipelineprm_asmut())
+        {
+            pipeprm.nodetype = nodetype;
+        }
+    }
+
     // initial the pool and branches
     // then push the traces
     // loop the dataflow.pipepools
@@ -443,6 +507,13 @@ pub fn defaultprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow, status: &m
         "rawdata" => {
             // set the dataflow.pipepool(prevnode, nodename)[0].data to the PoolData:Raw
             prevnodepool.data = PoolData::newraw();
+        }
+        "inputbuffer" => {
+            // first-node pool (nodename, nodename): packed file bytes, no head
+            prevnodepool.data = PoolData::newinputbuffer();
+            if prmflow.protocol.rawdatasize > 0 {
+                prevnodepool.datasize = prmflow.protocol.rawdatasize;
+            }
         }
         "image" => {
             prevnodepool.data = PoolData::newimage();

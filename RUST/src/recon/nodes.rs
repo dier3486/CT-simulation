@@ -14,12 +14,12 @@ use serde_json::{Value, Map};
 
 use crate::recon::{Dataflow, Prmflow, Status, StatusNode};
 use crate::recon::pipelinelib::PipeLineParam;
-use crate::recon::nodes::log2::{log2prepare, Log2Param};
-use crate::recon::nodes::loadrawdata::{loadrawdataprepare, LoadRawDataParam};
-use crate::recon::nodes::donothing::{donothingprepare, DoNothingParam};
-use crate::recon::nodes::pipelinestuck::{pipelinestuckprepare, PipelineStuckParam};
-use crate::recon::nodes::aircorr::{aircorrprepare, AirCorrParam};
-use crate::recon::nodes::referencecorr::{referencecorrprepare, ReferenceCorrParam};
+use crate::recon::nodes::log2::{log2prepare, log2run, Log2Param};
+use crate::recon::nodes::loadrawdata::{loadrawdataprepare, loadrawdatarun, LoadRawDataParam};
+use crate::recon::nodes::donothing::{donothingprepare, donothingrun, DoNothingParam};
+use crate::recon::nodes::pipelinestuck::{pipelinestuckprepare, pipelinestuckrun, PipelineStuckParam};
+use crate::recon::nodes::aircorr::{aircorrprepare, aircorrrun, AirCorrParam};
+use crate::recon::nodes::referencecorr::{referencecorrprepare, referencecorrrun, ReferenceCorrParam};
 // pub struct ReconNode (String);
 
 // nodes entry point
@@ -28,7 +28,7 @@ impl StatusNode{
     pub(crate) fn defaultparam(&self) -> NodeParam {
         match self.reconnode.as_str() {
             "log2" => NodeParam::Log2(Log2Param::default()),
-            "loadrawdata" => NodeParam::LoadRawData(LoadRawDataParam::default()),
+            "loadrawdata" | "readrawdata" | "readraw" => NodeParam::LoadRawData(LoadRawDataParam::default()),
             "donothing" => NodeParam::DoNothing(DoNothingParam::default()),
             "pipelinestuck" => NodeParam::PipelineStuck(PipelineStuckParam::default()),
             "air" | "aircorr" => NodeParam::AirCorr(AirCorrParam::new()),
@@ -46,13 +46,26 @@ impl StatusNode{
     pub(crate) fn prepare(&self, dataflow: &mut Dataflow, prmflow: &mut Prmflow, status: &mut Status) -> bool {
         match self.reconnode.as_str() {
             "log2" => log2prepare(dataflow, prmflow, status),
-            "loadrawdata" => loadrawdataprepare(dataflow, prmflow, status),
+            "loadrawdata" | "readrawdata" | "readraw" => loadrawdataprepare(dataflow, prmflow, status),
             "donothing" => donothingprepare(dataflow, prmflow, status),
             "pipelinestuck" => pipelinestuckprepare(dataflow, prmflow, status),
             "air" | "aircorr" => aircorrprepare(dataflow, prmflow, status),
             "reference" | "referencecorr" => referencecorrprepare(dataflow, prmflow, status),
             _ => true,
             // Note: without prepare is acceptable, just like donothing node.
+        }
+    }
+    pub(crate) fn run(&self, dataflow: &Dataflow, prmflow: &mut Prmflow, status: &mut Status) {
+        match self.reconnode.as_str() {
+            "log2" => log2run(dataflow, prmflow, status),
+            "loadrawdata" | "readrawdata" | "readraw" => loadrawdatarun(dataflow, prmflow, status),
+            "donothing" => donothingrun(dataflow, prmflow, status),
+            "pipelinestuck" => pipelinestuckrun(dataflow, prmflow, status),
+            "air" | "aircorr" => aircorrrun(dataflow, prmflow, status),
+            "reference" | "referencecorr" => referencecorrrun(dataflow, prmflow, status),
+            _ => {
+                crate::recon::pipelinelib::nodestep::run_donothing_node(dataflow, prmflow, status);
+            }
         }
     }
 }

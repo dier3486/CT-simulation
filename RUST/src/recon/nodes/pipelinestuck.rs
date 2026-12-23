@@ -7,6 +7,11 @@ pub(crate) fn pipelinestuckprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflo
     true
 }
 
+pub(crate) fn pipelinestuckrun(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &mut Status) {
+    // sink node: consume the current pool and produce no output
+    crate::recon::pipelinelib::nodestep::run_donothing_node(dataflow, prmflow, status);
+}
+
 #[derive(Debug, Clone, Default)]
 pub(crate) struct PipelineStuckParam {
     pipelinestuck: bool,

@@ -8,6 +8,10 @@ pub(crate) fn referencecorrprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflo
     true
 }
 
+pub(crate) fn referencecorrrun(dataflow: &Dataflow, prmflow: &mut Prmflow, status: &mut Status) {
+    crate::recon::pipelinelib::nodestep::run_donothing_node(dataflow, prmflow, status);
+}
+
 #[derive(Debug, Clone, Default)]
 pub(crate) struct ReferenceCorrParam {
     referencecorr: bool,

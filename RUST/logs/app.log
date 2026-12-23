@@ -2490,3 +2490,478 @@
 2026-12-23 12:19:58 [INFO] [defaultprepare] node [Offfocal] was skipped
 2026-12-23 12:19:58 [INFO] End in main.
 2026-12-23 12:58:18 [INFO] End in main.
+2026-12-23 13:45:22 [INFO] Start from main.
+2026-12-23 13:45:22 [INFO] End in main.
+2026-12-23 13:45:31 [INFO] Start from main.
+2026-12-23 13:45:31 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_readraw_test1.json
+2026-12-23 13:45:31 [INFO] Recon Series: 1
+2026-12-23 13:45:31 [INFO] [reconinital] hit
+2026-12-23 13:45:31 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-23 13:45:31 [INFO] Recon job: <protocol> recon test2
+2026-12-23 13:45:31 [INFO] [loadcalitables] hit
+2026-12-23 13:45:31 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-23 13:45:31 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-23 13:45:31 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-23 13:45:31 [INFO] Recon access: [loadcorrs], done, time cost: 35.40ms
+2026-12-23 13:45:31 [INFO] [pipelineprepare] hit
+2026-12-23 13:45:31 [INFO] End in main.
+2026-12-23 14:20:06 [INFO] Start from main.
+2026-12-23 14:20:06 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_readraw_test1.json
+2026-12-23 14:20:06 [ERROR] Failed to load protocol configure file D:\matlab\CTsimulation_github\RUST\data\recon_readraw_test1.json: Failed to parse file D:\matlab\CTsimulation_github\RUST\data\recon_readraw_test1.json, invalid escape at line 8 column 18
+2026-12-23 14:20:06 [INFO] Fobiddened: initial
+2026-12-23 14:20:06 [INFO] Fobiddened: recon
+2026-12-23 14:20:06 [INFO] End in main.
+2026-12-23 14:21:29 [INFO] Start from main.
+2026-12-23 14:21:29 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_readraw_test1.json
+2026-12-23 14:21:29 [INFO] Recon Series: 1
+2026-12-23 14:21:29 [INFO] [reconinital] hit
+2026-12-23 14:21:29 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-23 14:21:29 [INFO] Recon job: <protocol> recon test2
+2026-12-23 14:21:29 [INFO] [loadcalitables] hit
+2026-12-23 14:21:29 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-23 14:21:29 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-23 14:21:29 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-23 14:21:29 [INFO] Recon access: [loadcorrs], done, time cost: 36.48ms
+2026-12-23 14:21:29 [INFO] [pipelineprepare] hit
+2026-12-23 14:21:29 [INFO] [defaultprepare] node [pipelinestuck] was skipped
+2026-12-23 14:21:29 [INFO] End in main.
+2026-12-23 14:21:58 [INFO] Start from main.
+2026-12-23 14:21:58 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_readraw_test1.json
+2026-12-23 14:21:58 [INFO] Recon Series: 1
+2026-12-23 14:21:58 [INFO] [reconinital] hit
+2026-12-23 14:21:58 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-23 14:21:58 [INFO] Recon job: <protocol> recon test2
+2026-12-23 14:21:58 [INFO] [loadcalitables] hit
+2026-12-23 14:21:58 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-23 14:21:58 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-23 14:21:58 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-23 14:21:58 [INFO] Recon access: [loadcorrs], done, time cost: 35.05ms
+2026-12-23 14:21:58 [INFO] [pipelineprepare] hit
+2026-12-23 14:21:58 [INFO] Recon access: [pipelineprepare], done, time cost: 0.00ms
+2026-12-23 14:21:58 [INFO] Recon access: [loadrawdata], passed, time cost: 0.02ms
+2026-12-23 14:21:58 [ERROR] Recon access: Pipeline stucked due to node [loadrawdata].
+2026-12-23 14:21:58 [ERROR] Recon access: pipelineconsol failed due to [loadrawdata], Error: pipeline stucked!
+2026-12-23 14:21:58 [INFO] End in main.
+2026-12-23 14:22:34 [INFO] Start from main.
+2026-12-23 14:22:34 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_readraw_test1.json
+2026-12-23 14:22:34 [INFO] Recon Series: 1
+2026-12-23 14:22:34 [INFO] [reconinital] hit
+2026-12-23 14:22:34 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-23 14:22:34 [INFO] Recon job: <protocol> recon test2
+2026-12-23 14:22:34 [INFO] [loadcalitables] hit
+2026-12-23 14:22:34 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-23 14:22:34 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-23 14:22:34 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-23 14:22:34 [INFO] Recon access: [loadcorrs], done, time cost: 49.41ms
+2026-12-23 14:22:34 [INFO] [pipelineprepare] hit
+2026-12-23 14:22:34 [INFO] Recon access: [pipelineprepare], done, time cost: 0.00ms
+2026-12-23 14:22:34 [INFO] Recon access: [loadrawdata], done, time cost: 0.03ms
+2026-12-23 14:22:34 [INFO] Recon access: [Log2], done, time cost: 47.04ms
+2026-12-23 14:22:34 [INFO] Recon access: [Air], done, time cost: 50.64ms
+2026-12-23 14:22:35 [INFO] Recon access: [Reference], done, time cost: 48.71ms
+2026-12-23 14:22:35 [INFO] Recon access: [pipelinestuck], done, time cost: 0.01ms
+2026-12-23 14:22:35 [INFO] End in main.
+2026-12-23 14:25:01 [INFO] Start from main.
+2026-12-23 14:25:01 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_readraw_test1.json
+2026-12-23 14:25:01 [INFO] Recon Series: 1
+2026-12-23 14:25:01 [INFO] [reconinital] hit
+2026-12-23 14:25:01 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-23 14:25:01 [INFO] Recon job: <protocol> recon test2
+2026-12-23 14:25:01 [INFO] [loadcalitables] hit
+2026-12-23 14:25:01 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-23 14:25:01 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-23 14:25:01 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-23 14:25:01 [INFO] Recon access: [loadcorrs], done, time cost: 35.29ms
+2026-12-23 14:25:01 [INFO] [pipelineprepare] hit
+2026-12-23 14:25:01 [INFO] Recon access: [pipelineprepare], done, time cost: 0.00ms
+2026-12-23 14:25:01 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1
+2026-12-23 14:25:01 [ERROR] [sparsepack] field RawData number 'int32($(1).img_width)*int32($(1).img_height)': unexpected 'i' in expression
+2026-12-23 14:25:01 [ERROR] [loadrawdata] [readrawdata] unexpected 'i' in expression
+2026-12-23 14:25:01 [ERROR] Recon access: [loadrawdata], Error: [readrawdata] unexpected 'i' in expression
+2026-12-23 14:25:01 [INFO] Recon access: [loadrawdata], job failed, time cost: 246.51ms
+2026-12-23 14:25:01 [INFO] End in main.
+2026-12-23 14:25:22 [INFO] Start from main.
+2026-12-23 14:25:22 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_readraw_test1.json
+2026-12-23 14:25:22 [INFO] Recon Series: 1
+2026-12-23 14:25:22 [INFO] [reconinital] hit
+2026-12-23 14:25:22 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-23 14:25:22 [INFO] Recon job: <protocol> recon test2
+2026-12-23 14:25:22 [INFO] [loadcalitables] hit
+2026-12-23 14:25:22 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-23 14:25:22 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-23 14:25:22 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-23 14:25:22 [INFO] Recon access: [loadcorrs], done, time cost: 36.89ms
+2026-12-23 14:25:22 [INFO] [pipelineprepare] hit
+2026-12-23 14:25:22 [INFO] Recon access: [pipelineprepare], done, time cost: 0.00ms
+2026-12-23 14:25:22 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1
+2026-12-23 14:25:22 [INFO] Recon access: [loadrawdata], partly done, time cost: 325.14ms
+2026-12-23 14:25:22 [INFO] Recon access: [Log2], done, time cost: 51.24ms
+2026-12-23 14:25:23 [INFO] Recon access: [Air], done, time cost: 49.39ms
+2026-12-23 14:25:23 [INFO] Recon access: [Reference], done, time cost: 58.83ms
+2026-12-23 14:25:23 [INFO] Recon access: [pipelinestuck], done, time cost: 0.01ms
+2026-12-23 14:25:23 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 513
+2026-12-23 14:25:23 [INFO] Recon access: [loadrawdata], partly done, time cost: 448.08ms
+2026-12-23 14:25:23 [INFO] Recon access: [Log2], done, time cost: 44.68ms
+2026-12-23 14:25:23 [INFO] Recon access: [Air], done, time cost: 45.33ms
+2026-12-23 14:25:23 [INFO] Recon access: [Reference], done, time cost: 51.85ms
+2026-12-23 14:25:23 [INFO] Recon access: [pipelinestuck], done, time cost: 0.01ms
+2026-12-23 14:25:23 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1025
+2026-12-23 14:25:24 [INFO] Recon access: [loadrawdata], partly done, time cost: 475.94ms
+2026-12-23 14:25:24 [INFO] Recon access: [Log2], done, time cost: 41.81ms
+2026-12-23 14:25:24 [INFO] Recon access: [Air], done, time cost: 43.64ms
+2026-12-23 14:25:24 [INFO] Recon access: [Reference], done, time cost: 44.37ms
+2026-12-23 14:25:24 [INFO] Recon access: [pipelinestuck], done, time cost: 0.01ms
+2026-12-23 14:25:24 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1537
+2026-12-23 14:25:24 [INFO] Recon access: [loadrawdata], partly done, time cost: 485.54ms
+2026-12-23 14:25:24 [INFO] Recon access: [Log2], done, time cost: 39.25ms
+2026-12-23 14:25:24 [INFO] Recon access: [Air], done, time cost: 44.19ms
+2026-12-23 14:25:24 [INFO] Recon access: [Reference], done, time cost: 45.15ms
+2026-12-23 14:25:24 [INFO] Recon access: [pipelinestuck], done, time cost: 0.01ms
+2026-12-23 14:25:25 [ERROR] [loadrawdata] [readrawdata] InputBuffer write overflow
+2026-12-23 14:25:25 [ERROR] Recon access: [loadrawdata], Error: [readrawdata] InputBuffer write overflow
+2026-12-23 14:25:25 [INFO] Recon access: [loadrawdata], job failed, time cost: 146.82ms
+2026-12-23 14:25:25 [INFO] End in main.
+2026-12-23 14:25:59 [INFO] Start from main.
+2026-12-23 14:25:59 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_readraw_test1.json
+2026-12-23 14:25:59 [INFO] Recon Series: 1
+2026-12-23 14:25:59 [INFO] [reconinital] hit
+2026-12-23 14:25:59 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-23 14:25:59 [INFO] Recon job: <protocol> recon test2
+2026-12-23 14:25:59 [INFO] [loadcalitables] hit
+2026-12-23 14:25:59 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-23 14:25:59 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-23 14:25:59 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-23 14:25:59 [INFO] Recon access: [loadcorrs], done, time cost: 35.97ms
+2026-12-23 14:25:59 [INFO] [pipelineprepare] hit
+2026-12-23 14:25:59 [INFO] Recon access: [pipelineprepare], done, time cost: 0.00ms
+2026-12-23 14:25:59 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1
+2026-12-23 14:25:59 [INFO] Recon access: [loadrawdata], partly done, time cost: 317.64ms
+2026-12-23 14:25:59 [INFO] Recon access: [Log2], done, time cost: 53.97ms
+2026-12-23 14:25:59 [INFO] Recon access: [Air], done, time cost: 48.44ms
+2026-12-23 14:25:59 [INFO] Recon access: [Reference], done, time cost: 62.42ms
+2026-12-23 14:26:00 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:00 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 513
+2026-12-23 14:26:00 [INFO] Recon access: [loadrawdata], partly done, time cost: 317.32ms
+2026-12-23 14:26:00 [INFO] Recon access: [Log2], done, time cost: 43.84ms
+2026-12-23 14:26:00 [INFO] Recon access: [Air], done, time cost: 43.70ms
+2026-12-23 14:26:00 [INFO] Recon access: [Reference], done, time cost: 44.34ms
+2026-12-23 14:26:00 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:00 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1025
+2026-12-23 14:26:01 [INFO] Recon access: [loadrawdata], partly done, time cost: 306.61ms
+2026-12-23 14:26:01 [INFO] Recon access: [Log2], done, time cost: 45.00ms
+2026-12-23 14:26:01 [INFO] Recon access: [Air], done, time cost: 44.90ms
+2026-12-23 14:26:01 [INFO] Recon access: [Reference], done, time cost: 44.74ms
+2026-12-23 14:26:01 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:01 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1537
+2026-12-23 14:26:01 [INFO] Recon access: [loadrawdata], partly done, time cost: 312.69ms
+2026-12-23 14:26:01 [INFO] Recon access: [Log2], done, time cost: 43.74ms
+2026-12-23 14:26:02 [INFO] Recon access: [Air], done, time cost: 46.50ms
+2026-12-23 14:26:02 [INFO] Recon access: [Reference], done, time cost: 44.59ms
+2026-12-23 14:26:02 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:02 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 2049
+2026-12-23 14:26:02 [INFO] Recon access: [loadrawdata], partly done, time cost: 314.58ms
+2026-12-23 14:26:02 [INFO] Recon access: [Log2], done, time cost: 44.67ms
+2026-12-23 14:26:02 [INFO] Recon access: [Air], done, time cost: 37.28ms
+2026-12-23 14:26:02 [INFO] Recon access: [Reference], done, time cost: 41.11ms
+2026-12-23 14:26:02 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:03 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 2561
+2026-12-23 14:26:03 [INFO] Recon access: [loadrawdata], partly done, time cost: 491.41ms
+2026-12-23 14:26:03 [INFO] Recon access: [Log2], done, time cost: 45.30ms
+2026-12-23 14:26:03 [INFO] Recon access: [Air], done, time cost: 44.83ms
+2026-12-23 14:26:03 [INFO] Recon access: [Reference], done, time cost: 56.53ms
+2026-12-23 14:26:03 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:04 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 3073
+2026-12-23 14:26:04 [INFO] Recon access: [loadrawdata], partly done, time cost: 452.09ms
+2026-12-23 14:26:04 [INFO] Recon access: [Log2], done, time cost: 56.08ms
+2026-12-23 14:26:04 [INFO] Recon access: [Air], done, time cost: 44.05ms
+2026-12-23 14:26:04 [INFO] Recon access: [Reference], done, time cost: 46.11ms
+2026-12-23 14:26:04 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:04 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 3585
+2026-12-23 14:26:05 [INFO] Recon access: [loadrawdata], partly done, time cost: 460.90ms
+2026-12-23 14:26:05 [INFO] Recon access: [Log2], done, time cost: 44.17ms
+2026-12-23 14:26:05 [INFO] Recon access: [Air], done, time cost: 44.16ms
+2026-12-23 14:26:05 [INFO] Recon access: [Reference], done, time cost: 44.35ms
+2026-12-23 14:26:05 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:05 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 4097
+2026-12-23 14:26:06 [INFO] Recon access: [loadrawdata], partly done, time cost: 453.68ms
+2026-12-23 14:26:06 [INFO] Recon access: [Log2], done, time cost: 46.80ms
+2026-12-23 14:26:06 [INFO] Recon access: [Air], done, time cost: 44.60ms
+2026-12-23 14:26:06 [INFO] Recon access: [Reference], done, time cost: 54.34ms
+2026-12-23 14:26:06 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:06 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 4609
+2026-12-23 14:26:07 [INFO] Recon access: [loadrawdata], partly done, time cost: 471.99ms
+2026-12-23 14:26:07 [INFO] Recon access: [Log2], done, time cost: 44.35ms
+2026-12-23 14:26:07 [INFO] Recon access: [Air], done, time cost: 44.67ms
+2026-12-23 14:26:07 [INFO] Recon access: [Reference], done, time cost: 44.60ms
+2026-12-23 14:26:07 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:07 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 5121
+2026-12-23 14:26:08 [INFO] Recon access: [loadrawdata], partly done, time cost: 467.05ms
+2026-12-23 14:26:08 [INFO] Recon access: [Log2], done, time cost: 45.42ms
+2026-12-23 14:26:08 [INFO] Recon access: [Air], done, time cost: 45.46ms
+2026-12-23 14:26:08 [INFO] Recon access: [Reference], done, time cost: 44.20ms
+2026-12-23 14:26:08 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:08 [INFO] [loadrawdata] read 128 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 5633
+2026-12-23 14:26:08 [INFO] Recon access: [loadrawdata], done, time cost: 129.07ms
+2026-12-23 14:26:08 [INFO] Recon access: [Log2], done, time cost: 40.98ms
+2026-12-23 14:26:08 [INFO] Recon access: [Air], done, time cost: 41.28ms
+2026-12-23 14:26:08 [INFO] Recon access: [Reference], done, time cost: 41.07ms
+2026-12-23 14:26:08 [INFO] Recon access: [pipelinestuck], done, time cost: 0.03ms
+2026-12-23 14:26:08 [INFO] End in main.
+2026-12-23 14:26:36 [INFO] Start from main.
+2026-12-23 14:26:36 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_readraw_test1.json
+2026-12-23 14:26:36 [INFO] Recon Series: 1
+2026-12-23 14:26:36 [INFO] [reconinital] hit
+2026-12-23 14:26:36 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-23 14:26:36 [INFO] Recon job: <protocol> recon test2
+2026-12-23 14:26:36 [INFO] [loadcalitables] hit
+2026-12-23 14:26:36 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-23 14:26:36 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-23 14:26:36 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-23 14:26:36 [INFO] Recon access: [loadcorrs], done, time cost: 36.25ms
+2026-12-23 14:26:36 [INFO] [pipelineprepare] hit
+2026-12-23 14:26:36 [INFO] Recon access: [pipelineprepare], done, time cost: 0.00ms
+2026-12-23 14:26:36 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1
+2026-12-23 14:26:36 [INFO] Recon access: [loadrawdata], partly done, time cost: 317.83ms
+2026-12-23 14:26:36 [INFO] Recon access: [Log2], done, time cost: 48.99ms
+2026-12-23 14:26:36 [INFO] Recon access: [Air], done, time cost: 58.94ms
+2026-12-23 14:26:36 [INFO] Recon access: [Reference], done, time cost: 59.51ms
+2026-12-23 14:26:36 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:36 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 513
+2026-12-23 14:26:37 [INFO] Recon access: [loadrawdata], partly done, time cost: 317.30ms
+2026-12-23 14:26:37 [INFO] Recon access: [Log2], done, time cost: 46.22ms
+2026-12-23 14:26:37 [INFO] Recon access: [Air], done, time cost: 45.77ms
+2026-12-23 14:26:37 [INFO] Recon access: [Reference], done, time cost: 45.06ms
+2026-12-23 14:26:37 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:37 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1025
+2026-12-23 14:26:38 [INFO] Recon access: [loadrawdata], partly done, time cost: 312.24ms
+2026-12-23 14:26:38 [INFO] Recon access: [Log2], done, time cost: 44.76ms
+2026-12-23 14:26:38 [INFO] Recon access: [Air], done, time cost: 62.29ms
+2026-12-23 14:26:38 [INFO] Recon access: [Reference], done, time cost: 47.77ms
+2026-12-23 14:26:38 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:38 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1537
+2026-12-23 14:26:38 [INFO] Recon access: [loadrawdata], partly done, time cost: 317.19ms
+2026-12-23 14:26:38 [INFO] Recon access: [Log2], done, time cost: 39.15ms
+2026-12-23 14:26:39 [INFO] Recon access: [Air], done, time cost: 52.31ms
+2026-12-23 14:26:39 [INFO] Recon access: [Reference], done, time cost: 43.69ms
+2026-12-23 14:26:39 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:39 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 2049
+2026-12-23 14:26:39 [INFO] Recon access: [loadrawdata], partly done, time cost: 312.42ms
+2026-12-23 14:26:39 [INFO] Recon access: [Log2], done, time cost: 46.62ms
+2026-12-23 14:26:39 [INFO] Recon access: [Air], done, time cost: 44.42ms
+2026-12-23 14:26:39 [INFO] Recon access: [Reference], done, time cost: 37.55ms
+2026-12-23 14:26:39 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:39 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 2561
+2026-12-23 14:26:40 [INFO] Recon access: [loadrawdata], partly done, time cost: 312.82ms
+2026-12-23 14:26:40 [INFO] Recon access: [Log2], done, time cost: 49.60ms
+2026-12-23 14:26:40 [INFO] Recon access: [Air], done, time cost: 44.14ms
+2026-12-23 14:26:40 [INFO] Recon access: [Reference], done, time cost: 44.72ms
+2026-12-23 14:26:40 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:40 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 3073
+2026-12-23 14:26:41 [INFO] Recon access: [loadrawdata], partly done, time cost: 311.32ms
+2026-12-23 14:26:41 [INFO] Recon access: [Log2], done, time cost: 40.99ms
+2026-12-23 14:26:41 [INFO] Recon access: [Air], done, time cost: 44.12ms
+2026-12-23 14:26:41 [INFO] Recon access: [Reference], done, time cost: 44.14ms
+2026-12-23 14:26:41 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:41 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 3585
+2026-12-23 14:26:41 [INFO] Recon access: [loadrawdata], partly done, time cost: 312.42ms
+2026-12-23 14:26:41 [INFO] Recon access: [Log2], done, time cost: 38.24ms
+2026-12-23 14:26:41 [INFO] Recon access: [Air], done, time cost: 38.82ms
+2026-12-23 14:26:42 [INFO] Recon access: [Reference], done, time cost: 44.70ms
+2026-12-23 14:26:42 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:42 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 4097
+2026-12-23 14:26:42 [INFO] Recon access: [loadrawdata], partly done, time cost: 314.00ms
+2026-12-23 14:26:42 [INFO] Recon access: [Log2], done, time cost: 45.48ms
+2026-12-23 14:26:42 [INFO] Recon access: [Air], done, time cost: 44.82ms
+2026-12-23 14:26:42 [INFO] Recon access: [Reference], done, time cost: 51.27ms
+2026-12-23 14:26:42 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:42 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 4609
+2026-12-23 14:26:43 [INFO] Recon access: [loadrawdata], partly done, time cost: 305.40ms
+2026-12-23 14:26:43 [INFO] Recon access: [Log2], done, time cost: 42.16ms
+2026-12-23 14:26:43 [INFO] Recon access: [Air], done, time cost: 44.57ms
+2026-12-23 14:26:43 [INFO] Recon access: [Reference], done, time cost: 45.26ms
+2026-12-23 14:26:43 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:43 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 5121
+2026-12-23 14:26:43 [INFO] Recon access: [loadrawdata], partly done, time cost: 314.61ms
+2026-12-23 14:26:44 [INFO] Recon access: [Log2], done, time cost: 43.37ms
+2026-12-23 14:26:44 [INFO] Recon access: [Air], done, time cost: 43.17ms
+2026-12-23 14:26:44 [INFO] Recon access: [Reference], done, time cost: 45.16ms
+2026-12-23 14:26:44 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:44 [INFO] [loadrawdata] read 128 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 5633
+2026-12-23 14:26:44 [INFO] Recon access: [loadrawdata], done, time cost: 101.35ms
+2026-12-23 14:26:44 [INFO] Recon access: [Log2], done, time cost: 41.45ms
+2026-12-23 14:26:44 [INFO] Recon access: [Air], done, time cost: 41.52ms
+2026-12-23 14:26:44 [INFO] Recon access: [Reference], done, time cost: 42.22ms
+2026-12-23 14:26:44 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:26:44 [INFO] End in main.
+2026-12-23 14:36:58 [INFO] Start from main.
+2026-12-23 14:37:23 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_readraw_test1.json
+2026-12-23 14:37:24 [INFO] Recon Series: 1
+2026-12-23 14:37:24 [INFO] [reconinital] hit
+2026-12-23 14:37:24 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-23 14:37:24 [INFO] Recon job: <protocol> recon test2
+2026-12-23 14:37:24 [INFO] [loadcalitables] hit
+2026-12-23 14:37:24 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-23 14:37:24 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-23 14:37:24 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-23 14:37:24 [INFO] Recon access: [loadcorrs], done, time cost: 39.50ms
+2026-12-23 14:37:24 [INFO] [pipelineprepare] hit
+2026-12-23 14:37:24 [INFO] Recon access: [pipelineprepare], done, time cost: 0.00ms
+2026-12-23 14:37:24 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1
+2026-12-23 14:37:24 [INFO] Recon access: [loadrawdata], partly done, time cost: 312.25ms
+2026-12-23 14:37:24 [INFO] Recon access: [Log2], done, time cost: 46.22ms
+2026-12-23 14:37:24 [INFO] Recon access: [Air], done, time cost: 50.88ms
+2026-12-23 14:37:24 [INFO] Recon access: [Reference], done, time cost: 61.90ms
+2026-12-23 14:37:24 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:37:24 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 513
+2026-12-23 14:37:25 [INFO] Recon access: [loadrawdata], partly done, time cost: 311.68ms
+2026-12-23 14:37:25 [INFO] Recon access: [Log2], done, time cost: 40.22ms
+2026-12-23 14:37:25 [INFO] Recon access: [Air], done, time cost: 43.02ms
+2026-12-23 14:37:25 [INFO] Recon access: [Reference], done, time cost: 42.34ms
+2026-12-23 14:37:25 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:37:25 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1025
+2026-12-23 14:37:25 [INFO] Recon access: [loadrawdata], partly done, time cost: 322.50ms
+2026-12-23 14:37:26 [INFO] Recon access: [Log2], done, time cost: 43.36ms
+2026-12-23 14:37:26 [INFO] Recon access: [Air], done, time cost: 54.14ms
+2026-12-23 14:37:26 [INFO] Recon access: [Reference], done, time cost: 42.58ms
+2026-12-23 14:37:26 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:37:26 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1537
+2026-12-23 14:37:26 [INFO] Recon access: [loadrawdata], partly done, time cost: 305.20ms
+2026-12-23 14:37:26 [INFO] Recon access: [Log2], done, time cost: 52.89ms
+2026-12-23 14:37:26 [INFO] Recon access: [Air], done, time cost: 42.01ms
+2026-12-23 14:37:26 [INFO] Recon access: [Reference], done, time cost: 38.13ms
+2026-12-23 14:37:27 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:37:27 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 2049
+2026-12-23 14:37:27 [INFO] Recon access: [loadrawdata], partly done, time cost: 309.04ms
+2026-12-23 14:37:27 [INFO] Recon access: [Log2], done, time cost: 49.09ms
+2026-12-23 14:37:27 [INFO] Recon access: [Air], done, time cost: 45.37ms
+2026-12-23 14:37:27 [INFO] Recon access: [Reference], done, time cost: 44.85ms
+2026-12-23 14:37:27 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:37:27 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 2561
+2026-12-23 14:37:28 [INFO] Recon access: [loadrawdata], partly done, time cost: 322.92ms
+2026-12-23 14:37:28 [INFO] Recon access: [Log2], done, time cost: 42.11ms
+2026-12-23 14:37:28 [INFO] Recon access: [Air], done, time cost: 44.77ms
+2026-12-23 14:37:28 [INFO] Recon access: [Reference], done, time cost: 44.68ms
+2026-12-23 14:37:28 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:37:28 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 3073
+2026-12-23 14:37:28 [INFO] Recon access: [loadrawdata], partly done, time cost: 324.80ms
+2026-12-23 14:37:29 [INFO] Recon access: [Log2], done, time cost: 39.67ms
+2026-12-23 14:37:29 [INFO] Recon access: [Air], done, time cost: 42.03ms
+2026-12-23 14:37:29 [INFO] Recon access: [Reference], done, time cost: 44.76ms
+2026-12-23 14:37:29 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:37:29 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 3585
+2026-12-23 14:37:29 [INFO] Recon access: [loadrawdata], partly done, time cost: 313.62ms
+2026-12-23 14:37:29 [INFO] Recon access: [Log2], done, time cost: 42.50ms
+2026-12-23 14:37:29 [INFO] Recon access: [Air], done, time cost: 44.72ms
+2026-12-23 14:37:29 [INFO] Recon access: [Reference], done, time cost: 36.78ms
+2026-12-23 14:37:29 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:37:29 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 4097
+2026-12-23 14:37:30 [INFO] Recon access: [loadrawdata], partly done, time cost: 305.88ms
+2026-12-23 14:37:30 [INFO] Recon access: [Log2], done, time cost: 41.68ms
+2026-12-23 14:37:30 [INFO] Recon access: [Air], done, time cost: 43.10ms
+2026-12-23 14:37:30 [INFO] Recon access: [Reference], done, time cost: 43.48ms
+2026-12-23 14:37:30 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:37:30 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 4609
+2026-12-23 14:37:31 [INFO] Recon access: [loadrawdata], partly done, time cost: 341.94ms
+2026-12-23 14:37:31 [INFO] Recon access: [Log2], done, time cost: 40.54ms
+2026-12-23 14:37:31 [INFO] Recon access: [Air], done, time cost: 43.62ms
+2026-12-23 14:37:31 [INFO] Recon access: [Reference], done, time cost: 45.86ms
+2026-12-23 14:37:31 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:37:31 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 5121
+2026-12-23 14:37:31 [INFO] Recon access: [loadrawdata], partly done, time cost: 312.43ms
+2026-12-23 14:37:31 [INFO] Recon access: [Log2], done, time cost: 36.63ms
+2026-12-23 14:37:32 [INFO] Recon access: [Air], done, time cost: 40.97ms
+2026-12-23 14:37:32 [INFO] Recon access: [Reference], done, time cost: 42.25ms
+2026-12-23 14:37:32 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:37:32 [INFO] [loadrawdata] read 128 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 5633
+2026-12-23 14:37:32 [INFO] Recon access: [loadrawdata], done, time cost: 114.19ms
+2026-12-23 14:37:32 [INFO] Recon access: [Log2], done, time cost: 40.56ms
+2026-12-23 14:37:32 [INFO] Recon access: [Air], done, time cost: 46.98ms
+2026-12-23 14:37:32 [INFO] Recon access: [Reference], done, time cost: 41.03ms
+2026-12-23 14:37:32 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:51:56 [INFO] Start from main.
+2026-12-23 14:51:56 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_readraw_test1.json
+2026-12-23 14:51:56 [INFO] Recon Series: 1
+2026-12-23 14:51:56 [INFO] [reconinital] hit
+2026-12-23 14:51:56 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-23 14:51:56 [INFO] Recon job: <protocol> recon test2
+2026-12-23 14:51:56 [INFO] [loadcalitables] hit
+2026-12-23 14:51:56 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-23 14:51:56 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-23 14:51:56 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-23 14:51:56 [INFO] Recon access: [loadcorrs], done, time cost: 36.86ms
+2026-12-23 14:51:56 [INFO] [pipelineprepare] hit
+2026-12-23 14:51:56 [INFO] Recon access: [pipelineprepare], done, time cost: 0.00ms
+2026-12-23 14:51:56 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1
+2026-12-23 14:51:57 [INFO] Recon access: [loadrawdata], partly done, time cost: 317.22ms
+2026-12-23 14:51:57 [INFO] Recon access: [Log2], done, time cost: 48.75ms
+2026-12-23 14:51:57 [INFO] Recon access: [Air], done, time cost: 54.30ms
+2026-12-23 14:51:57 [INFO] Recon access: [Reference], done, time cost: 49.81ms
+2026-12-23 14:51:57 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:51:57 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 513
+2026-12-23 14:51:57 [INFO] Recon access: [loadrawdata], partly done, time cost: 325.49ms
+2026-12-23 14:51:57 [INFO] Recon access: [Log2], done, time cost: 49.72ms
+2026-12-23 14:51:57 [INFO] Recon access: [Air], done, time cost: 47.46ms
+2026-12-23 14:51:58 [INFO] Recon access: [Reference], done, time cost: 59.30ms
+2026-12-23 14:51:58 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:51:58 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1025
+2026-12-23 14:51:58 [INFO] Recon access: [loadrawdata], partly done, time cost: 304.29ms
+2026-12-23 14:51:58 [INFO] Recon access: [Log2], done, time cost: 40.68ms
+2026-12-23 14:51:58 [INFO] Recon access: [Air], done, time cost: 56.96ms
+2026-12-23 14:51:58 [INFO] Recon access: [Reference], done, time cost: 43.89ms
+2026-12-23 14:51:58 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:51:58 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 1537
+2026-12-23 14:51:59 [INFO] Recon access: [loadrawdata], partly done, time cost: 314.49ms
+2026-12-23 14:51:59 [INFO] Recon access: [Log2], done, time cost: 44.80ms
+2026-12-23 14:51:59 [INFO] Recon access: [Air], done, time cost: 43.55ms
+2026-12-23 14:51:59 [INFO] Recon access: [Reference], done, time cost: 44.30ms
+2026-12-23 14:51:59 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:51:59 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 2049
+2026-12-23 14:52:00 [INFO] Recon access: [loadrawdata], partly done, time cost: 315.36ms
+2026-12-23 14:52:00 [INFO] Recon access: [Log2], done, time cost: 48.25ms
+2026-12-23 14:52:00 [INFO] Recon access: [Air], done, time cost: 43.75ms
+2026-12-23 14:52:00 [INFO] Recon access: [Reference], done, time cost: 39.38ms
+2026-12-23 14:52:00 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:52:00 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 2561
+2026-12-23 14:52:00 [INFO] Recon access: [loadrawdata], partly done, time cost: 322.87ms
+2026-12-23 14:52:00 [INFO] Recon access: [Log2], done, time cost: 44.26ms
+2026-12-23 14:52:00 [INFO] Recon access: [Air], done, time cost: 43.70ms
+2026-12-23 14:52:01 [INFO] Recon access: [Reference], done, time cost: 44.29ms
+2026-12-23 14:52:01 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:52:01 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 3073
+2026-12-23 14:52:01 [INFO] Recon access: [loadrawdata], partly done, time cost: 322.68ms
+2026-12-23 14:52:01 [INFO] Recon access: [Log2], done, time cost: 42.33ms
+2026-12-23 14:52:01 [INFO] Recon access: [Air], done, time cost: 45.77ms
+2026-12-23 14:52:01 [INFO] Recon access: [Reference], done, time cost: 44.75ms
+2026-12-23 14:52:01 [INFO] Recon access: [pipelinestuck], done, time cost: 0.03ms
+2026-12-23 14:52:01 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 3585
+2026-12-23 14:52:02 [INFO] Recon access: [loadrawdata], partly done, time cost: 321.97ms
+2026-12-23 14:52:02 [INFO] Recon access: [Log2], done, time cost: 40.92ms
+2026-12-23 14:52:02 [INFO] Recon access: [Air], done, time cost: 50.42ms
+2026-12-23 14:52:02 [INFO] Recon access: [Reference], done, time cost: 78.69ms
+2026-12-23 14:52:02 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:52:02 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 4097
+2026-12-23 14:52:03 [INFO] Recon access: [loadrawdata], partly done, time cost: 314.53ms
+2026-12-23 14:52:03 [INFO] Recon access: [Log2], done, time cost: 46.43ms
+2026-12-23 14:52:03 [INFO] Recon access: [Air], done, time cost: 42.31ms
+2026-12-23 14:52:03 [INFO] Recon access: [Reference], done, time cost: 39.55ms
+2026-12-23 14:52:03 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:52:03 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 4609
+2026-12-23 14:52:03 [INFO] Recon access: [loadrawdata], partly done, time cost: 340.29ms
+2026-12-23 14:52:03 [INFO] Recon access: [Log2], done, time cost: 43.31ms
+2026-12-23 14:52:03 [INFO] Recon access: [Air], done, time cost: 44.90ms
+2026-12-23 14:52:04 [INFO] Recon access: [Reference], done, time cost: 46.93ms
+2026-12-23 14:52:04 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:52:04 [INFO] [loadrawdata] read 512 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 5121
+2026-12-23 14:52:04 [INFO] Recon access: [loadrawdata], partly done, time cost: 323.87ms
+2026-12-23 14:52:04 [INFO] Recon access: [Log2], done, time cost: 44.84ms
+2026-12-23 14:52:04 [INFO] Recon access: [Air], done, time cost: 46.12ms
+2026-12-23 14:52:04 [INFO] Recon access: [Reference], done, time cost: 43.79ms
+2026-12-23 14:52:04 [INFO] Recon access: [pipelinestuck], done, time cost: 0.02ms
+2026-12-23 14:52:04 [INFO] [loadrawdata] read 128 views from D:\share\data\WY\CT31#3\2026-5-18民航模体数据\2026-05-18T16_29_46.033_AC0B01A80001-260518-16294503-A线\rawdata_helical_fwd_160KV_3mA_32x1.5_0.41sec_CT31_v2.0.raw, filereadpoint 5633
+2026-12-23 14:52:04 [INFO] Recon access: [loadrawdata], done, time cost: 103.23ms
+2026-12-23 14:52:05 [INFO] Recon access: [Log2], done, time cost: 45.76ms
+2026-12-23 14:52:05 [INFO] Recon access: [Air], done, time cost: 42.18ms
+2026-12-23 14:52:05 [INFO] Recon access: [Reference], done, time cost: 46.58ms
+2026-12-23 14:52:05 [INFO] Recon access: [pipelinestuck], done, time cost: 0.03ms
+2026-12-23 14:52:05 [INFO] End in main.
+2026-12-23 15:14:51 [INFO] End in main.
