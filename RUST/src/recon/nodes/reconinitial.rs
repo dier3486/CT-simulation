@@ -18,9 +18,22 @@ pub fn reconinitial(prmflow: &mut Prmflow, status: &mut Status) {
     info!("[reconinital] hit");
     // copy the path to prmflow
     prmflow.path = status.path.clone();
+    // IOstandard
+    if let Some(iostandard) = status.reconcfg.get("IOstandard").and_then(|v| v.as_str()) {
+        prmflow.iostandard = iostandard.to_string();
+    } else if let Some(iostandard) = status.reconcfg.get("iostandard").and_then(|v| v.as_str()) {
+        prmflow.iostandard = iostandard.to_string();
+    }
+    // corrpath: recon path.corr, later system.corrpath, else rawdata folder
+    if let Some(corrpath) = status.path.get("corr").and_then(|v| v.as_str()) {
+        prmflow.corrpath = corrpath.to_string();
+    }
     // system configure 
     if let Some(system_cfg) = status.reconcfg.get("system") {
         prmflow.system.load_from_json(system_cfg);
+    }
+    if prmflow.corrpath.is_empty() && !prmflow.system.corrpath.is_empty() {
+        prmflow.corrpath = prmflow.system.corrpath.clone();
     }
     // protocol configure 
     if let Some(protocol_cfg) = status.reconcfg.get("protocol") {
@@ -117,6 +130,10 @@ impl System {
         src.copy_usize_field("ZebraOrder", &mut self.ZebraOrder, Some(1), logprefix);
         // concyclic
         src.copy_bool_field("concyclic", &mut self.concyclic, Some(false), logprefix);
+        // detector_corr, corrpath, corrext
+        src.copy_string_field("detector_corr", &mut self.detector_corr, Some("".to_string()), logprefix);
+        src.copy_string_field("corrpath", &mut self.corrpath, Some("".to_string()), logprefix);
+        src.copy_string_field("corrext", &mut self.corrext, Some(".corr".to_string()), logprefix);
     }
 }
 
@@ -228,6 +245,11 @@ impl Protocol {
         }; // Note: we should not rely those default FocalMode settings, 
         // focalmode
         src.copy_string_field("focalmode", &mut self.focalmode, Some(focalmode_default), logprefix);
+        // KV, mA, bowtie, focalsize: used by corr file matching
+        src.copy_i32_field("KV", &mut self.KV, Some(0), logprefix);
+        src.copy_i32_field("mA", &mut self.mA, Some(0), logprefix);
+        src.copy_i32_field("bowtie", &mut self.bowtie, Some(0), logprefix);
+        src.copy_i32_field("focalsize", &mut self.focalsize, Some(0), logprefix);
         // tocarrythepools
         // the default is true because the pipelinereplicate is always true.
         src.copy_bool_field("tocarrythepools", &mut self.tocarrythepools, Some(true), logprefix);

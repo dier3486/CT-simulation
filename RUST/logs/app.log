@@ -2217,3 +2217,184 @@
 2026-12-10 09:00:59 [INFO] [defaultprepare] node [Offfocal] was skipped
 2026-12-10 09:00:59 [INFO] [defaultprepare] node [pipelinestuck] was skipped
 2026-12-10 11:23:08 [INFO] End in main.
+2026-12-22 15:05:07 [INFO] Start from main.
+2026-12-22 15:05:07 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_test2.json
+2026-12-22 15:05:07 [INFO] Recon Series: 1
+2026-12-22 15:05:07 [INFO] [reconinital] hit
+2026-12-22 15:05:07 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-22 15:05:07 [INFO] Recon job: <protocol> recon test2
+2026-12-22 15:05:07 [INFO] [loadcalitables] hit
+2026-12-22 15:05:07 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-22 15:05:07 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-22 15:05:08 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-22 15:05:08 [INFO] [loadcalitables] Offfocal <- D:\DigitalBay\WuYing\Data\20250306\cali\Offfocal_160KV_32x1.5_CTxihu_v2.0.corr
+2026-12-22 15:05:08 [INFO] Recon access: [loadcorrs], done, time cost: 39.53ms
+2026-12-22 15:05:08 [INFO] [pipelineprepare] hit
+2026-12-22 15:05:08 [INFO] [defaultprepare] node [Offfocal] was skipped
+2026-12-22 15:05:08 [INFO] [defaultprepare] node [pipelinestuck] was skipped
+2026-12-22 15:05:08 [INFO] End in main.
+2026-12-22 15:05:22 [INFO] Start from main.
+2026-12-22 15:05:22 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_test3_d.json
+2026-12-22 15:05:22 [INFO] Recon Series: 1
+2026-12-22 15:05:22 [INFO] [reconinital] hit
+2026-12-22 15:05:22 [WARN] [reconinital] found gotonode 'Backprojection', but it was renamed in 'Backprojection_00' for looping. Fix the pipeline configure to avoid this warning.
+2026-12-22 15:05:22 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-22 15:05:22 [INFO] Recon job: <protocol> 
+2026-12-22 15:05:22 [INFO] [loadcalitables] hit
+2026-12-22 15:05:22 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-22 15:05:22 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-22 15:05:22 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-22 15:05:22 [INFO] [loadcalitables] Offfocal <- D:\DigitalBay\WuYing\Data\20250306\cali\Offfocal_160KV_32x1.5_CTxihu_v2.0.corr
+2026-12-22 15:05:22 [INFO] [loadcalitables] Crosstalk <- D:\DigitalBay\WuYing\Data\20250306\cali\Crosstalk_160KV_32x1.5_CTxihu_v1.0.corr
+2026-12-22 15:05:22 [INFO] [loadcalitables] Beamharden <- D:\DigitalBay\WuYing\Data\20250306\cali\Beamharden_160KV_32x1.5_CTxihu_v2.0.corr
+2026-12-22 15:05:22 [INFO] [loadcalitables] Nonlinear <- D:\DigitalBay\WuYing\Data\20250306\cali\Nonlinear_160KV_32x1.5_CTxihu_v1.0.corr
+2026-12-22 15:05:22 [INFO] [loadcalitables] Materialdecomp <- D:\DigitalBay\WuYing\Data\20250306\cali\Materialdecomp_160KV_CTxihu_v1.0.corr
+2026-12-22 15:05:22 [INFO] Recon access: [loadcorrs], done, time cost: 82.37ms
+2026-12-22 15:05:22 [INFO] [pipelineprepare] hit
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Badchannel] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Offfocal] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Crosstalk] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Beamharden] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Nonlinear] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Hounsfield] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Materialdecomp] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Rebin] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Backprojection_00_00] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Backprojection_01_00] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Backprojection_02_00] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [AntiWindmill_00] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Antiring_00] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Backprojection_00_01] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Backprojection_01_01] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Backprojection_02_01] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [AntiWindmill_01] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [Antiring_01] was skipped
+2026-12-22 15:05:22 [INFO] [defaultprepare] node [pipelinestuck] was skipped
+2026-12-22 15:05:22 [INFO] End in main.
+2026-12-22 15:16:47 [INFO] Start from main.
+2026-12-22 15:16:47 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_test2.json
+2026-12-22 15:16:47 [INFO] Recon Series: 1
+2026-12-22 15:16:47 [INFO] [reconinital] hit
+2026-12-22 15:16:47 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-22 15:16:47 [INFO] Recon job: <protocol> recon test2
+2026-12-22 15:16:47 [INFO] [loadcalitables] hit
+2026-12-22 15:16:47 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-22 15:16:47 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-22 15:16:47 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-22 15:16:47 [INFO] [loadcalitables] Offfocal <- D:\DigitalBay\WuYing\Data\20250306\cali\Offfocal_160KV_32x1.5_CTxihu_v2.0.corr
+2026-12-22 15:16:47 [INFO] Recon access: [loadcorrs], done, time cost: 55.31ms
+2026-12-22 15:16:47 [INFO] [pipelineprepare] hit
+2026-12-22 15:16:47 [INFO] [defaultprepare] node [Offfocal] was skipped
+2026-12-22 15:16:47 [INFO] [defaultprepare] node [pipelinestuck] was skipped
+2026-12-22 15:16:47 [INFO] End in main.
+2026-12-22 15:21:06 [INFO] Start from main.
+2026-12-22 15:22:53 [INFO] Start from main.
+2026-12-22 15:23:23 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_test2.json
+2026-12-22 15:23:23 [INFO] Recon Series: 1
+2026-12-22 15:23:23 [INFO] [reconinital] hit
+2026-12-22 15:23:23 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-22 15:23:23 [INFO] Recon job: <protocol> recon test2
+2026-12-22 15:23:23 [INFO] [loadcalitables] hit
+2026-12-22 15:23:23 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-22 15:23:23 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-22 15:23:23 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-22 15:23:23 [INFO] [loadcalitables] Offfocal <- D:\DigitalBay\WuYing\Data\20250306\cali\Offfocal_160KV_32x1.5_CTxihu_v2.0.corr
+2026-12-22 15:23:23 [INFO] Recon access: [loadcorrs], done, time cost: 40.28ms
+2026-12-22 15:23:23 [INFO] [pipelineprepare] hit
+2026-12-22 15:23:23 [INFO] [defaultprepare] node [Offfocal] was skipped
+2026-12-22 15:23:23 [INFO] [defaultprepare] node [pipelinestuck] was skipped
+2026-12-22 15:28:01 [INFO] Start from main.
+2026-12-22 15:28:01 [INFO] Loading protocol data/recon_test2.json
+2026-12-22 15:28:01 [INFO] Recon Series: 1
+2026-12-22 15:28:01 [INFO] [reconinital] hit
+2026-12-22 15:28:01 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-22 15:28:01 [INFO] Recon job: <protocol> recon test2
+2026-12-22 15:28:01 [INFO] [loadcalitables] hit
+2026-12-22 15:28:01 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-22 15:28:01 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-22 15:28:01 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-22 15:28:01 [INFO] [loadcalitables] Offfocal <- D:\DigitalBay\WuYing\Data\20250306\cali\Offfocal_160KV_32x1.5_CTxihu_v2.0.corr
+2026-12-22 15:28:01 [INFO] Recon access: [loadcorrs], done, time cost: 35.46ms
+2026-12-22 15:28:01 [INFO] [pipelineprepare] hit
+2026-12-22 15:28:01 [INFO] [defaultprepare] node [Offfocal] was skipped
+2026-12-22 15:28:01 [INFO] [defaultprepare] node [pipelinestuck] was skipped
+2026-12-22 15:28:01 [INFO] End in main.
+2026-12-22 15:28:27 [INFO] Start from main.
+2026-12-22 15:28:27 [INFO] Loading protocol data/recon_test2.json
+2026-12-22 15:28:27 [INFO] Recon Series: 1
+2026-12-22 15:28:27 [INFO] [reconinital] hit
+2026-12-22 15:28:27 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-22 15:28:27 [INFO] Recon job: <protocol> recon test2
+2026-12-22 15:28:27 [INFO] [loadcalitables] hit
+2026-12-22 15:28:27 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-22 15:28:27 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-22 15:28:27 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-22 15:28:27 [INFO] [loadcalitables] Offfocal <- D:\DigitalBay\WuYing\Data\20250306\cali\Offfocal_160KV_32x1.5_CTxihu_v2.0.corr
+2026-12-22 15:28:27 [INFO] Recon access: [loadcorrs], done, time cost: 37.25ms
+2026-12-22 15:28:27 [INFO] [pipelineprepare] hit
+2026-12-22 15:28:27 [INFO] [defaultprepare] node [Offfocal] was skipped
+2026-12-22 15:28:27 [INFO] [defaultprepare] node [pipelinestuck] was skipped
+2026-12-22 15:28:27 [INFO] End in main.
+2026-12-22 15:35:26 [INFO] Start from main.
+2026-12-22 15:35:48 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_test2.json
+2026-12-22 15:35:48 [INFO] Recon Series: 1
+2026-12-22 15:35:48 [INFO] [reconinital] hit
+2026-12-22 15:35:48 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-22 15:35:48 [INFO] Recon job: <protocol> recon test2
+2026-12-22 15:35:48 [INFO] [loadcalitables] hit
+2026-12-22 15:35:48 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-22 15:35:48 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-22 15:35:48 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-22 15:35:48 [INFO] [loadcalitables] Offfocal <- D:\DigitalBay\WuYing\Data\20250306\cali\Offfocal_160KV_32x1.5_CTxihu_v2.0.corr
+2026-12-22 15:35:48 [INFO] Recon access: [loadcorrs], done, time cost: 40.26ms
+2026-12-22 15:35:48 [INFO] [pipelineprepare] hit
+2026-12-22 15:35:48 [INFO] [defaultprepare] node [Offfocal] was skipped
+2026-12-22 15:35:48 [INFO] [defaultprepare] node [pipelinestuck] was skipped
+2026-12-22 15:37:56 [INFO] Start from main.
+2026-12-22 15:37:56 [INFO] Loading protocol data/recon_test2.json
+2026-12-22 15:37:56 [INFO] Recon Series: 1
+2026-12-22 15:37:56 [INFO] [reconinital] hit
+2026-12-22 15:37:56 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-22 15:37:56 [INFO] Recon job: <protocol> recon test2
+2026-12-22 15:37:56 [INFO] [loadcalitables] hit
+2026-12-22 15:37:56 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-22 15:37:56 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-22 15:37:56 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-22 15:37:56 [INFO] [loadcalitables] Offfocal <- D:\DigitalBay\WuYing\Data\20250306\cali\Offfocal_160KV_32x1.5_CTxihu_v2.0.corr
+2026-12-22 15:37:56 [INFO] Recon access: [loadcorrs], done, time cost: 37.15ms
+2026-12-22 15:37:56 [INFO] [pipelineprepare] hit
+2026-12-22 15:37:56 [INFO] [defaultprepare] node [Offfocal] was skipped
+2026-12-22 15:37:56 [INFO] [defaultprepare] node [pipelinestuck] was skipped
+2026-12-22 15:37:56 [INFO] End in main.
+2026-12-23 09:49:34 [INFO] End in main.
+2026-12-23 09:49:39 [INFO] Start from main.
+2026-12-23 09:49:46 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_test2.json
+2026-12-23 09:49:46 [INFO] Recon Series: 1
+2026-12-23 09:49:46 [INFO] [reconinital] hit
+2026-12-23 09:49:46 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-23 09:49:46 [INFO] Recon job: <protocol> recon test2
+2026-12-23 09:49:46 [INFO] [loadcalitables] hit
+2026-12-23 09:49:46 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-23 09:49:46 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-23 09:49:46 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-23 09:49:46 [INFO] [loadcalitables] Offfocal <- D:\DigitalBay\WuYing\Data\20250306\cali\Offfocal_160KV_32x1.5_CTxihu_v2.0.corr
+2026-12-23 09:49:46 [INFO] Recon access: [loadcorrs], done, time cost: 62.92ms
+2026-12-23 09:49:46 [INFO] [pipelineprepare] hit
+2026-12-23 09:49:46 [INFO] [defaultprepare] node [Offfocal] was skipped
+2026-12-23 09:49:46 [INFO] [defaultprepare] node [pipelinestuck] was skipped
+2026-12-23 09:54:07 [INFO] Start from main.
+2026-12-23 09:54:20 [INFO] Loading protocol D:\matlab\CTsimulation_github\RUST\data\recon_test2.json
+2026-12-23 09:54:20 [INFO] Recon Series: 1
+2026-12-23 09:54:20 [INFO] [reconinital] hit
+2026-12-23 09:54:20 [INFO] Recon access: [initial], done, time cost: 0.00ms
+2026-12-23 09:54:20 [INFO] Recon job: <protocol> recon test2
+2026-12-23 09:54:20 [INFO] [loadcalitables] hit
+2026-12-23 09:54:20 [INFO] [loadcalitables] corrpath D:\DigitalBay\WuYing\Data\20250306\cali, IOstandard D:\DigitalBay\WuYing\IOstandard\
+2026-12-23 09:54:20 [INFO] [loadcalitables] detector D:\DigitalBay\WuYing\Data\20250306\cali\Detector_v1.0.corr Npixel=592 Nslice=32
+2026-12-23 09:54:20 [INFO] [loadcalitables] Air <- D:\DigitalBay\WuYing\Data\20250306\cali\Air_160KV_32x1.5_0.41sec_CTxihu_v1.0.corr
+2026-12-23 09:54:20 [INFO] [loadcalitables] Offfocal <- D:\DigitalBay\WuYing\Data\20250306\cali\Offfocal_160KV_32x1.5_CTxihu_v2.0.corr
+2026-12-23 09:54:20 [INFO] Recon access: [loadcorrs], done, time cost: 39.46ms
+2026-12-23 09:54:20 [INFO] [pipelineprepare] hit
+2026-12-23 09:54:20 [INFO] [defaultprepare] node [Offfocal] was skipped
+2026-12-23 09:54:20 [INFO] [defaultprepare] node [pipelinestuck] was skipped
+2026-12-23 09:54:55 [INFO] End in main.

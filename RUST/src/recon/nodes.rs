@@ -1,5 +1,6 @@
 pub mod reconinitial;
 pub mod pipelineprepare;
+pub mod loadcalitables;
 pub mod aircorr;
 pub mod referencecorr;
 pub mod log2;

@@ -92,6 +92,9 @@ pub struct Prmflow {
     system: System,
     protocol: Protocol,
     pipe: PrmPipeLine,
+    iostandard: String,
+    corrpath: String,
+    corrtable: Map<String, Value>,
 }
 
 // prmflow
@@ -102,6 +105,9 @@ impl Prmflow {
             system: System::default(),
             protocol: Protocol::default(),
             pipe: PrmPipeLine::new(),
+            iostandard: String::new(),
+            corrpath: String::new(),
+            corrtable: Map::new(),
         }
     }
 }
@@ -157,6 +163,10 @@ struct System {
     slicezebra: bool,
     ZebraOrder: usize,
     concyclic: bool,
+    detector_corr: String,
+    corrpath: String,
+    corrext: String,
+    detector: Value,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -176,6 +186,10 @@ struct Protocol {
     couchdirection: i32,
     gantrytilt: f32,
     focalspot: u64,
+    focalsize: i32,
+    KV: i32,
+    mA: i32,
+    bowtie: i32,
     reconcenter: (f32, f32),
     windowcenter: f32,
     windowwidth: f32,

@@ -1,3 +1,3 @@
-lp "D:\RUST\test\test2\data\recon_helical_samp1.json"
+lp "D:\matlab\CTsimulation_github\RUST\data\recon_test2.json"
 initial
 recon

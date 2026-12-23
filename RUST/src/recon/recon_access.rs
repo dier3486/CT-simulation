@@ -7,8 +7,11 @@ use log::{error, info, trace, warn};
 
 // pub
 use crate::recon::nodes::reconinitial::reconinitial;
+use crate::recon::nodes::loadcalitables::loadcalitables;
 use crate::recon::nodes::pipelineprepare::pipelineprepare;
 use crate::recon::{Dataflow, Status, Prmflow, StatusPipeLine};
+use serde_json::Value;
+use std::time::Instant;
 
 pub fn recon_access(mut dataflow: Arc<Dataflow>, mut prmflow: Arc<Prmflow>, status: &mut Status) {
     info!("Recon Series: {}", status.series_index + 1);
@@ -26,22 +29,63 @@ pub fn recon_access(mut dataflow: Arc<Dataflow>, mut prmflow: Arc<Prmflow>, stat
     // disp job information
     info!("Recon job: <protocol> {}", prmflow.protocol.protocolname);
 
-    // load calibration tables (TODO: in dataflow)
+    // load calibration tables
+    status.nodename = "loadcorrs".to_string();
+    let t0 = Instant::now();
+    loadcalitables(Arc::make_mut(&mut prmflow), status);
+    let timecost = t0.elapsed().as_secs_f32() * 1000.0;
+    if pipelineconsole(status, timecost) {
+        return;
+    }
 
     // pipeline prepare
+    status.nodename = "pipelineprepare".to_string();
     pipelineprepare(Arc::make_mut(&mut dataflow), Arc::make_mut(&mut prmflow), status);
 
     // pipeline kick off
 
     //test 
     // println!("prmflow.pipe: {:#?}", prmflow.pipe);
-    println!("status.pipeline.nodes: {:#?}", status.pipeline.nodes);
-    println!("dataflow.pipepool: {:#?}", dataflow.pipepool);
+    // println!("status.pipeline.nodes: {:#?}", status.pipeline.nodes);
+    // println!("dataflow.pipepool: {:#?}", dataflow.pipepool);
+
+    // print the members in prmflow.corrtable
+    print_corrtable_members(&prmflow.corrtable);
+
 
 }
 
 fn print_pipeline(pipeline: &StatusPipeLine) {
     println!("pipeline: {:#?}", pipeline);
+}
+
+fn print_corrtable_members(corrtable: &serde_json::Map<String, Value>) {
+    println!("prmflow.corrtable members ({}):", corrtable.len());
+    for (nodename, table) in corrtable {
+        println!("  [{}]", nodename);
+        match table.as_object() {
+            Some(obj) => {
+                for (name, value) in obj {
+                    println!("    {}: {}", name, corr_member_summary(value));
+                }
+            }
+            None => println!("    {}", corr_member_summary(table)),
+        }
+    }
+}
+
+fn corr_member_summary(value: &Value) -> String {
+    match value {
+        Value::Null => "null".to_string(),
+        Value::Bool(flag) => flag.to_string(),
+        Value::Number(num) => num.to_string(),
+        Value::String(text) => text.clone(),
+        Value::Array(items) => format!("Array[{}]", items.len()),
+        Value::Object(obj) => format!(
+            "Object{{{}}}",
+            obj.keys().cloned().collect::<Vec<_>>().join(", ")
+        ),
+    }
 }
 
 fn pipelineconsole(status: &mut Status, current_timecost: f32) -> bool {
@@ -71,7 +115,7 @@ fn afternodedone(status: &mut Status, current_timecost: f32) -> bool {
     let nodename = status.nodename.clone();
     let Some(index) = status.pipeline.pipelinehash.get(&nodename).copied() else {
         match nodename.as_str() {
-            "initial" | "loadcorr" | "pipelineprepare" | "pipelinerestart" | "pipelinedestroy" | 
+            "initial" | "loadcorr" | "loadcorrs" | "pipelineprepare" | "pipelinerestart" | "pipelinedestroy" | 
             "pipelinestuck" => {
                 return false;
             }

@@ -3,6 +3,25 @@
 version = 4
 
 [[package]]
+name = "CT_RUST"
+version = "0.1.0"
+dependencies = [
+ "crossterm",
+ "env_logger",
+ "fancy-regex 0.19.2",
+ "log",
+ "log4rs",
+ "num",
+ "rand 0.9.5",
+ "ratatui",
+ "regex",
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "shellwords",
+]
+
+[[package]]
 name = "aho-corasick"
 version = "1.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1721,25 +1740,6 @@ dependencies = [
  "wezterm-dynamic",
  "wezterm-input-types",
  "winapi",
-]
-
-[[package]]
-name = "test2"
-version = "0.1.0"
-dependencies = [
- "crossterm",
- "env_logger",
- "fancy-regex 0.19.2",
- "log",
- "log4rs",
- "num",
- "rand 0.9.5",
- "ratatui",
- "regex",
- "serde",
- "serde_json",
- "serde_yaml",
- "shellwords",
 ]
 
 [[package]]

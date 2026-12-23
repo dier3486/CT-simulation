@@ -321,7 +321,7 @@ fn cmdscript(c: &String) -> Option<Vec<String>> {
     let Some(_) = re.captures(c.trim())  else {
         return None
     };
-    let r_str = read_to_string(c.trim()).unwrap();
+    let r_str = read_to_string(c.trim()).ok()?;
     let r = sparsecmd(&r_str);
     Some(r)
 }
