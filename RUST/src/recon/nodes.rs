@@ -67,6 +67,7 @@ impl StatusNode{
                 crate::recon::pipelinelib::nodestep::run_donothing_node(dataflow, prmflow, status);
             }
         }
+        status.jobrunning = false;
     }
 }
 

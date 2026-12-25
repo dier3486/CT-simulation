@@ -9,6 +9,7 @@ pub(crate) fn log2prepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow, status
 
 pub(crate) fn log2run(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut CurrentStatus) {
     crate::recon::pipelinelib::nodestep::run_donothing_node(dataflow, prmflow, status);
+    status.jobrunning = false;
 }
 
 #[derive(Debug, Clone, Default)]

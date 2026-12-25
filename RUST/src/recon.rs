@@ -86,6 +86,7 @@ pub struct CurrentStatus {
     pub jobdone: usize,
     pub errorcode: i32,
     pub errormessage: String,
+    pub jobrunning: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -104,18 +105,27 @@ pub(crate) struct CurrentJobPipeline {
     pub Do2i: i32,
 }
 
+impl CurrentStatus {
+    pub fn Err(&mut self, errorcode: i32, errormessage: impl Into<String>) {
+        self.jobdone = 0;
+        self.errorcode = errorcode;
+        self.errormessage = errormessage.into();
+    }
+}
+
 impl Default for CurrentStatus {
     fn default() -> Self {
         Self {
             topass: false,
             nodename: "".to_string(),
             torunpoststep: true,
-            nextnode: "NULL".to_string(),
+            nextnode: "".to_string(),
             carrynode: "NULL".to_string(),
             pipeline: CurrentJobPipeline::default(),
             jobdone: 0,
             errorcode: 0,
             errormessage: String::new(),
+            jobrunning: false,
         }
     }
 }
@@ -350,6 +360,29 @@ impl Dataflow {
         } else {
             carrypool
         }
+    }
+    fn print_pool_points_of(&self, writenode: &str, readnode: &str) {
+        let Some(arc) = self.pipepool.get(&(writenode.to_string(), readnode.to_string())) else {
+            println!("pool({}, {}) not found", writenode, readnode);
+            return;
+        };
+        let pool = arc.first().unwrap().lock().unwrap();
+        println!(
+            "pool({}, {}) ReadPoint={} WritePoint={} AvailPoint={} ReadStart={} ReadEnd={} WriteStart={} WriteEnd={} poolsize={} WriteStuck={} isshotstart={} circulatemode={}",
+            writenode,
+            readnode,
+            pool.ReadPoint,
+            pool.WritePoint,
+            pool.AvailPoint,
+            pool.ReadStart,
+            pool.ReadEnd,
+            pool.WriteStart,
+            pool.WriteEnd,
+            pool.poolsize,
+            pool.WriteStuck,
+            pool.isshotstart,
+            pool.circulatemode
+        );
     }
 }
 

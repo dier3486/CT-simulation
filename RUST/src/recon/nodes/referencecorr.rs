@@ -10,6 +10,7 @@ pub(crate) fn referencecorrprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflo
 
 pub(crate) fn referencecorrrun(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut CurrentStatus) {
     crate::recon::pipelinelib::nodestep::run_donothing_node(dataflow, prmflow, status);
+    status.jobrunning = false;
 }
 
 #[derive(Debug, Clone, Default)]

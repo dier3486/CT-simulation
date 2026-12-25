@@ -1,5 +1,8 @@
 // nodepriostep / nodepoststep and the pool helpers they call.
-use log::error;
+use log::{error, info};
+use rand::Rng;
+use std::thread;
+use std::time::Duration;
 
 use crate::recon::pipelinelib::PipeLineParam;
 use crate::recon::{
@@ -187,9 +190,7 @@ pub(crate) fn nodepriostep(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut 
                     }
                 };
                 if datatoread != writenum {
-                    status.jobdone = 0;
-                    status.errorcode = -301;
-                    status.errormessage = "The data copy in prio-step was stucked!".to_string();
+                    status.Err(-301, "The data copy in prio-step was stucked!");
                     status.topass = true;
                 }
             }
@@ -199,9 +200,11 @@ pub(crate) fn nodepriostep(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut 
 
 pub(crate) fn nodepoststep(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut CurrentStatus) {
     let nodename = status.nodename.clone();
+    // println!("nodename: {}", nodename);
     let Some(pipeprm) = pipeprm_of(prmflow, &nodename) else {
         return;
     };
+    // println!("pipeprm: {:#?}", pipeprm);
     if !pipeprm.poststep || !status.torunpoststep {
         return;
     }
@@ -235,19 +238,21 @@ pub(crate) fn nodepoststep(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut 
         if !currpool.circulatemode {
             let poolsize = n32_i32(currpool.poolsize);
             if n32_i32(currpool.ReadPoint) > poolsize {
-                status.errorcode = 310;
-                status.errormessage = format!("The pool {}(1) overflowed in reading.", nodename);
+                status.Err(310, format!("The pool {}(1) overflowed in reading.", nodename));
             }
         }
     }
+    // print the pool points of currpool
+    // dataflow.print_pool_points_of(&nodename, &curr_key.0);
+
+    
     if let Some(next_arc) = next_arc.as_ref() {
         let mut nextpool = next_arc.lock().unwrap();
         movepointsaftercopy_next(&mut nextpool, writenumber, new_avail);
         if !nextpool.circulatemode {
             let poolsize = n32_i32(nextpool.poolsize);
             if n32_i32(nextpool.WritePoint) + nexpand > poolsize {
-                status.errorcode = 310;
-                status.errormessage = format!("The pool {}(1) overflowed in writing.", nextnode);
+                status.Err(310, format!("The pool {}(1) overflowed in writing.", nextnode));
             }
         }
     }
@@ -346,9 +351,7 @@ fn poolpriostep(
                         if pipeprm.iscarried {
                             next.WriteStart = currpool.ReadStart;
                             if n32_i32(next.WriteStart) < 0.max(e.0) {
-                                status.jobdone = 0;
-                                status.errorcode = -303;
-                                status.errormessage = "can not carry the node due to viewextra.".to_string();
+                                status.Err(-303, "can not carry the node due to viewextra.");
                                 return;
                             }
                         } else {
@@ -550,17 +553,13 @@ fn poolpriostep(
         match nodetype {
             "H.0.N" | "H.0.G" | "H.0.S" | "H.1.N" | "H.1.G" | "A.0.N" | "A.0.G" | "A.0.S" | "A.1.N" | "A.1.G" => {
                 if w2we < m {
-                    status.jobdone = 0;
-                    status.errorcode = -302;
-                    status.errormessage = "outof writable range.".to_string();
+                    status.Err(-302, "outof writable range.");
                     return;
                 }
             }
             "H.1.S" | "A.1.S" => {
                 if w2we < m - l.0 - l.1 {
-                    status.jobdone = 0;
-                    status.errorcode = -302;
-                    status.errormessage = "outof writable range.".to_string();
+                    status.Err(-302, "outof writable range.");
                     return;
                 }
             }
@@ -740,9 +739,7 @@ fn checkreadingnum(
 }
 
 fn nodetype_error(status: &mut CurrentStatus, nodetype: &str) {
-    status.jobdone = 0;
-    status.errorcode = -309;
-    status.errormessage = format!("illeagal nodetype {}.", nodetype);
+    status.Err(-309, format!("illeagal nodetype {}.", nodetype));
 }
 
 fn pool_slot(index: i32, poolsize: i32, circulate: bool) -> Option<usize> {
@@ -942,10 +939,19 @@ fn copy_bytes(
 
 pub(crate) fn run_donothing_node(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut CurrentStatus) {
     nodepriostep(dataflow, prmflow, status);
-    if status.topass {
-        return;
+    if !status.topass {
+        nodepoststep(dataflow, prmflow, status);
     }
-    nodepoststep(dataflow, prmflow, status);
+    // concurrency probe: hold the worker while jobrunning is still true
+    let sleep_ms = rand::rng().random_range(10u64..=80);
+    info!(
+        "[{}] donothing sleep {}ms thread={:?}",
+        status.nodename,
+        sleep_ms,
+        thread::current().id()
+    );
+    thread::sleep(Duration::from_millis(sleep_ms));
+    status.jobrunning = false;
 }
 
 fn sub_point(point: n32, n: i32) -> n32 {

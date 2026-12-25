@@ -4,7 +4,7 @@ use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
-use log::{error, info};
+use log::{error, info, warn};
 use serde_json::{Value, Map};
 
 use crate::recon::nodes::NodeBuffer;
@@ -105,8 +105,11 @@ pub(crate) fn loadrawdataprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow,
     }
     // set outputmaxlimit = 128 (to be configure)
     pipeprm.outputmaxlimit = n32::new(128);
+    // first-node pool (loadrawdata, loadrawdata) is file-backed; keep it circulating
+    pipeprm.currcirculte = Some(true);
 
-    drop(pipeprm);
+    // drop pipeprm;
+    let _ = pipeprm;
 
     prmflow.raw = PrmRaw {
         online,
@@ -138,9 +141,16 @@ pub(crate) fn loadrawdataprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow,
 }
 
 pub(crate) fn loadrawdatarun(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut CurrentStatus) {
+    loadrawdatarun_inner(dataflow, prmflow, status);
+    status.jobrunning = false;
+}
+
+fn loadrawdatarun_inner(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut CurrentStatus) {
     let nodename = status.nodename.clone();
     
     let online = prmflow.raw.online;
+
+    // info!("[loadrawdatarun] nodename: {}", nodename);
 
     if !online {
         if prmflow.protocol.rawdata.is_empty() {
@@ -148,32 +158,24 @@ pub(crate) fn loadrawdatarun(dataflow: &Dataflow, prmflow: &Prmflow, status: &mu
             return;
         }
         if !Path::new(&prmflow.protocol.rawdata).is_file() {
-            status.jobdone = 0;
-            status.errorcode = 101;
-            status.errormessage = "[readrawdata] rawdata file not exist.".to_string();
+            status.Err(101, "[readrawdata] rawdata file not exist.");
             return;
         }
     } else {
         // not support yet, to be implemented
-        status.jobdone = 0;
-        status.errorcode = 100;
-        status.errormessage = "[readrawdata] online rawdata not supported yet.".to_string();
+        status.Err(100, "[readrawdata] online rawdata not supported yet.");
         return;
     }
 
     let Some(nodebuffer) = dataflow.bufferresource.get(&nodename) else {
-        status.jobdone = 0;
-        status.errorcode = 101;
-        status.errormessage = "[readrawdata] loadrawdata buffer is missing.".to_string();
+        status.Err(101, "[readrawdata] loadrawdata buffer is missing.");
         return;
     };
     let mut nodebuffer = nodebuffer.lock().unwrap();
     let filereadpoint = match &mut *nodebuffer {
         NodeBuffer::LoadRawData(buffer) => buffer.filereadpoint,
         _ => {
-            status.jobdone = 0;
-            status.errorcode = 101;
-            status.errormessage = "[readrawdata] loadrawdata buffer is missing.".to_string();
+            status.Err(101, "[readrawdata] loadrawdata buffer is missing.");
             return;
         }
     };
@@ -183,57 +185,53 @@ pub(crate) fn loadrawdatarun(dataflow: &Dataflow, prmflow: &Prmflow, status: &mu
     let mut file = match File::open(&prmflow.protocol.rawdata) {
         Ok(file) => file,
         Err(err) => {
-            status.jobdone = 0;
-            status.errorcode = 101;
-            status.errormessage = format!("[readrawdata] {}", err);
+            status.Err(101, format!("[readrawdata] {}", err));
             return;
         }
     };
     if let Err(err) = file.seek(SeekFrom::Start((filereadpoint.saturating_mul(viewbytes)) as u64)) {
-        status.jobdone = 0;
-        status.errorcode = 101;
-        status.errormessage = format!("[readrawdata] {}", err);
+        status.Err(101, format!("[readrawdata] {}", err));
         return;
     }
     // check how many views can be read after the filereadpoint (do not read the file, just check the file size)
     let file_size = match file.metadata() {
         Ok(meta) => meta.len(),
         Err(err) => {
-            status.jobdone = 0;
-            status.errorcode = 101;
-            status.errormessage = format!("[readrawdata] {}", err);
+            status.Err(101, format!("[readrawdata] {}", err));
             return;
         }
     };
     let availnumber = file_size as usize / viewbytes;
 
     // hidden node: next pool, shot start, carry node
-    let nextnode = if status.nextnode.is_empty() || status.nextnode == "NULL" {
-        dataflow
-            .pipepool
-            .keys()
-            .find(|(write, read)| write == &nodename && read != &nodename)
-            .map(|(_, read)| read.clone())
-            .unwrap_or_else(|| "NULL".to_string())
-    } else {
-        status.nextnode.clone()
-    };
-    status.nextnode = nextnode.clone();
+    // nextnode is set in recon_access
+    if status.nextnode.is_empty() {
+        status.Err(100, "[readrawdata] nextnode is empty.");
+        return;
+    }
+    if status.nextnode == "NULL" {
+        warn!("[readrawdata] the readrawdata should not be the last node!");
+    }
+    let nextnode = status.nextnode.clone();
 
     let curr_arc = dataflow
         .pipepool
         .get(&(nodename.clone(), nodename.clone()))
         .and_then(|pools| pools.first())
         .cloned();
-    let next_arc = if nextnode == "NULL" {
-        None
-    } else {
-        dataflow
-            .pipepool
-            .get(&(nodename.clone(), nextnode.clone()))
-            .and_then(|pools| pools.first())
-            .cloned()
-    };
+    let next_arc = dataflow
+        .pipepool
+        .get(&(nodename.clone(), nextnode.clone()))
+        .and_then(|pools| pools.first())
+        .cloned();
+
+    let outputmaxlimit = prmflow
+        .pipe
+        .nodes
+        .get(&nodename)
+        .and_then(|n| n.pipelineprm())
+        .map(|p| n32_i32(p.outputmaxlimit))
+        .unwrap_or(i32::MAX);
 
     let mut writenum = 0usize;
     if let (Some(curr_arc), Some(next_arc)) = (curr_arc, next_arc) {
@@ -283,8 +281,11 @@ pub(crate) fn loadrawdatarun(dataflow: &Dataflow, prmflow: &Prmflow, status: &mu
             } else {
                 nextnode.clone()
             };
-            //  writenum = min(nextpoolleft, AvailNumber);
-            writenum = nextpoolleft.min(availnumber as i32).max(0) as usize;
+            // writenum = min(nextpoolleft, AvailNumber, outputmaxlimit)
+            writenum = nextpoolleft
+                .min(availnumber as i32)
+                .min(outputmaxlimit)
+                .max(0) as usize;
             let write_point = n32_i32(nextpool.WritePoint);
             let carried = nextpool.iscarried;
             let carry_key = (nextpool.carrypool.0.clone(), nextpool.carrypool.1.clone());
@@ -293,51 +294,45 @@ pub(crate) fn loadrawdatarun(dataflow: &Dataflow, prmflow: &Prmflow, status: &mu
 
             if writenum > 0 {
                 if viewbytes == 0 {
-                    status.jobdone = 0;
-                    status.errorcode = 101;
-                    status.errormessage = "[readrawdata] rawdatasize is 0.".to_string();
+                    status.Err(101, "[readrawdata] rawdatasize is 0.");
                     return;
                 }
-                let mut packed = vec![0u8; writenum.saturating_mul(viewbytes)];
-                let nbytes = match file.read(&mut packed) {
+                // read the packed data from the file
+                let mut packeddata = vec![0u8; writenum.saturating_mul(viewbytes)];
+                let nbytes = match file.read(&mut packeddata) {
                     Ok(n) => n,
                     Err(err) => {
-                        status.jobdone = 0;
-                        status.errorcode = 101;
-                        status.errormessage = format!("[readrawdata] {}", err);
+                        status.Err(101, format!("[readrawdata] {}", err));
                         return;
                     }
                 };
                 let readviewnum = nbytes / viewbytes;
-                packed.truncate(readviewnum.saturating_mul(viewbytes));
+                packeddata.truncate(readviewnum.saturating_mul(viewbytes));
 
+                // match the bincfg, or copy it from the buffer
                 let bincfg = match &mut *nodebuffer {
                     NodeBuffer::LoadRawData(buffer) => match load_raw_bincfg(prmflow, buffer) {
                         Ok(cfg) => cfg,
                         Err(err) => {
-                            status.jobdone = 0;
-                            status.errorcode = 101;
-                            status.errormessage = format!("[readrawdata] {}", err);
+                            status.Err(101, format!("[readrawdata] {}", err));
                             return;
                         }
                     },
                     _ => {
-                        status.jobdone = 0;
-                        status.errorcode = 101;
-                        status.errormessage = "[readrawdata] loadrawdata buffer is missing.".to_string();
+                        status.Err(101, "[readrawdata] loadrawdata buffer is missing.");
                         return;
                     }
                 };
-                let views = match unpack_raw_views(&packed, &bincfg, viewbytes, readviewnum) {
+                // unpack the packed data into unpacked views
+                let unpackedviews = match unpack_raw_views(&packeddata, &bincfg, viewbytes, readviewnum) {
                     Ok(views) => views,
                     Err(err) => {
-                        status.jobdone = 0;
-                        status.errorcode = 106;
-                        status.errormessage = format!("[readrawdata] {}", err);
+                        status.Err(106, format!("[readrawdata] {}", err));
                         return;
                     }
                 };
 
+                // find out the destination pool then get the lock
                 let dest_arc = if carried {
                     dataflow
                         .pipepool
@@ -352,10 +347,9 @@ pub(crate) fn loadrawdatarun(dataflow: &Dataflow, prmflow: &Prmflow, status: &mu
                 if !matches!(dest.data, PoolData::Raw(_)) {
                     dest.data = PoolData::newraw();
                 }
-                if let Err(err) = write_unpacked_views(&mut dest, &views, write_point) {
-                    status.jobdone = 0;
-                    status.errorcode = 106;
-                    status.errormessage = format!("[readrawdata] {}", err);
+                // write the unpacked views to the destination pool
+                if let Err(err) = write_unpacked_views(&mut dest, &unpackedviews, write_point) {
+                    status.Err(106, format!("[readrawdata] {}", err));
                     return;
                 }
 
@@ -369,7 +363,7 @@ pub(crate) fn loadrawdatarun(dataflow: &Dataflow, prmflow: &Prmflow, status: &mu
             writenum = 0;
         }
     } else if nextnode == "NULL" {
-        writenum = availnumber;
+        writenum = (availnumber as i32).min(outputmaxlimit).max(0) as usize;
     }
 
     status.pipeline.readnumber = writenum as i32;
@@ -377,6 +371,9 @@ pub(crate) fn loadrawdatarun(dataflow: &Dataflow, prmflow: &Prmflow, status: &mu
     status.pipeline.newAvail = writenum as i32;
     status.pipeline.Nexpand = 0;
     status.torunpoststep = true;
+
+    // info!("writenum: {}", writenum);
+    // info!("availnumber: {}", availnumber);
 
     if writenum == 0 && availnumber > 0 {
         status.jobdone = 6;
@@ -460,7 +457,7 @@ fn match_raw_cfg(prmflow: &Prmflow) -> Result<(String, String), String> {
         .file_stem()
         .and_then(|s| s.to_str())
         .and_then(|stem| stem.rsplit('_').next())
-        .unwrap_or("v1.0")
+        .unwrap_or("v0")
         .to_string();
     Ok((cfgfile, versionflag))
 }
@@ -512,10 +509,11 @@ fn pool_space_left(pool: &PipePool) -> i32 {
     }
     let write_point = n32_i32(pool.WritePoint);
     let write_end = n32_i32(pool.WriteEnd);
+    // 0-based slots are WritePoint .. min(WriteEnd, poolsize-1)
     let left = if pool.circulatemode {
         write_end - write_point + 1
     } else {
-        write_end.min(n32_i32(pool.poolsize)) - write_point + 1
+        write_end.min(n32_i32(pool.poolsize) - 1) - write_point + 1
     };
     left.max(0)
 }

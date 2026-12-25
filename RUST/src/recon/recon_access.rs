@@ -2,6 +2,7 @@ use std::fmt::{Debug, Pointer};
 use std::io::{self, Write};
 use std::sync::Arc;
 use std::thread;
+use std::time::{Duration, Instant};
 
 // to use log4rs
 use log::{error, info, trace, warn};
@@ -12,9 +13,9 @@ use log::{error, info, trace, warn};
 use crate::recon::nodes::reconinitial::reconinitial;
 use crate::recon::nodes::loadcalitables::loadcalitables;
 use crate::recon::nodes::pipelineprepare::pipelineprepare;
-use crate::recon::{Dataflow, Status, Prmflow, StatusPipeLine};
+use crate::recon::pipelinelib::threadpool::ThreadPool;
+use crate::recon::{CurrentStatus, Dataflow, Status, Prmflow, StatusPipeLine};
 use serde_json::Value;
-use std::time::Instant;
 
 pub fn recon_access(mut dataflow: Arc<Dataflow>, mut prmflow: Arc<Prmflow>, status: &mut Status) {
     info!("Recon Series: {}", status.series_index + 1);
@@ -44,70 +45,121 @@ pub fn recon_access(mut dataflow: Arc<Dataflow>, mut prmflow: Arc<Prmflow>, stat
     // pipeline prepare
     status.nodename = "pipelineprepare".to_string();
     pipelineprepare(Arc::make_mut(&mut dataflow), Arc::make_mut(&mut prmflow), status);
-    // if pipelineconsole(status, 0.0) {
-    //     println!("loadrawdata viewread={}", prmflow.raw.viewread);
-    //     crate::recon::pipelinelib::nodestep::print_pool_points(&dataflow);
-    //     return;
-    // }
 
-    // test, just call  the readrawdata node once
-    status.nodename = "readrawdata".to_string();
-    let currentjob = Arc::clone(status.currentjob.first().unwrap());
-    {
-        let mut job = currentjob.lock().unwrap();
-        job.nodename = status.nodename.clone();
+    let maxthreads = status.currentjob.len();
+    if maxthreads == 0 {
+        error!("Recon access: currentjob slots are empty");
+        status.jobdone = 0;
+        status.errorcode = 209;
+        status.errormessage = "currentjob slots are empty".to_string();
+        return;
     }
-    let dataflow_job = Arc::clone(&dataflow);
-    let prmflow_job = Arc::clone(&prmflow);
-    let handle = thread::spawn(move || {
-        let mut currentjob = currentjob.lock().unwrap();
-        crate::recon::nodes::loadrawdata::loadrawdatarun(&dataflow_job, &prmflow_job, &mut currentjob);
-    });
-    handle.join().unwrap();
+    let mut threadpool = ThreadPool::new(maxthreads);
+    let mut dispatched = vec![false; maxthreads];
+    let mut job_t0: Vec<Option<Instant>> = vec![None; maxthreads];
 
+    loop {
+        let mut any_busy = false;
+        for i in 0..maxthreads {
+            let Ok(job) = status.currentjob[i].try_lock() else {
+                any_busy = true;
+                continue;
+            };
+            if job.jobrunning {
+                any_busy = true;
+                continue;
+            }
+            if !dispatched[i] {
+                continue;
+            }
+            status.nodename = job.nodename.clone();
+            status.jobdone = job.jobdone;
+            status.errorcode = job.errorcode;
+            status.errormessage = job.errormessage.clone();
+            drop(job);
+            dispatched[i] = false;
+            if let Some(index) = status.pipeline.pipelinehash.get(&status.nodename).copied() {
+                status.pipeline.nodes[index].running = false;
+            }
+            let timecost = job_t0[i]
+                .take()
+                .map(|t0| t0.elapsed().as_secs_f32() * 1000.0)
+                .unwrap_or(0.0);
+            if matches!(status.jobdone, 1 | 2 | 4 | 5) {
+                crate::recon::pipelinelib::nodestep::recycle_node_pool(&dataflow, status);
+            }
+            if pipelineconsole(status, timecost) {
+                threadpool.stop();
+                return;
+            }
+        }
 
+        for i in 0..maxthreads {
+            if dispatched[i] {
+                any_busy = true;
+                continue;
+            }
+            let Ok(job) = status.currentjob[i].try_lock() else {
+                any_busy = true;
+                continue;
+            };
+            if job.jobrunning {
+                any_busy = true;
+                continue;
+            }
+            drop(job);
 
-    // // serial kick-off for this prio/post job; parallel dispatch waits
-    // let mut steps = 0;
-    // while steps < 512 {
-    //     let Some(nodename) = next_ready_node(status) else {
-    //         break;
-    //     };
-    //     status.nodename = nodename.clone();
-    //     status.currentjob = crate::recon::CurrentStatus::default();
-    //     let reconnode = status
-    //         .pipeline
-    //         .get_node(&nodename)
-    //         .cloned();
-    //     let t0 = Instant::now();
-    //     if let Some(node) = reconnode {
-    //         if let Some(job) = status.currentjob.first() {
-    //             let mut currentjob = job.lock().unwrap();
-    //             node.run(
-    //                 &dataflow,
-    //                 &prmflow,
-    //                 &mut currentjob,
-    //             );
-    //         }
-    //     }
-    //     let timecost = t0.elapsed().as_secs_f32() * 1000.0;
-    //     if matches!(status.jobdone, 1 | 2 | 4 | 5) {
-    //         crate::recon::pipelinelib::nodestep::recycle_node_pool(&dataflow, status);
-    //     }
-    //     if pipelineconsole(status, timecost) {
-    //         break;
-    //     }
-    //     steps += 1;
-    // }
+            let Some(nodename) = next_ready_node(status) else {
+                break;
+            };
+            let Some(node) = status.pipeline.get_node(&nodename).cloned() else {
+                break;
+            };
+            {
+                let mut job = status.currentjob[i].lock().unwrap();
+                *job = CurrentStatus::default();
+                job.nodename = nodename.clone();
+                job.nextnode = status.pipeline.get_next_nodename(&nodename);
+                job.jobrunning = true;
+            }
+            if let Some(index) = status.pipeline.pipelinehash.get(&nodename).copied() {
+                status.pipeline.nodes[index].running = true;
+            }
+            dispatched[i] = true;
+            job_t0[i] = Some(Instant::now());
+            any_busy = true;
+            info!("Recon access: dispatch [{}] slot {}", nodename, i);
 
-    // println!("loadrawdata viewread={}", prmflow.raw.viewread);
-    // crate::recon::pipelinelib::nodestep::print_pool_points(&dataflow);
+            let dataflow_job = Arc::clone(&dataflow);
+            let prmflow_job = Arc::clone(&prmflow);
+            let currentjob = Arc::clone(&status.currentjob[i]);
+            threadpool.execute(move || {
+                let mut job = currentjob.lock().unwrap();
+                node.run(&dataflow_job, &prmflow_job, &mut job);
+                if job.jobrunning {
+                    let nodename = job.nodename.clone();
+                    job.Err(
+                        209,
+                        format!("[{}] forgot to set jobrunning=false", nodename),
+                    );
+                    job.jobrunning = false;
+                }
+            });
+        }
 
-    // // print the members in prmflow.corrtable
-    // println!("prmflow.corrtable members ({}):", prmflow.corrtable.len());
-    // print_js_members(&prmflow.corrtable);
+        if !any_busy && next_ready_node(status).is_none() {
+            status.seriesdone = true;
+            break;
+        }
+        if any_busy {
+            thread::sleep(Duration::from_millis(1));
+        }
+    }
+    threadpool.stop();
 
-
+    // dataflow.print_pool_points_of("loadrawdata", "loadrawdata");
+    // dataflow.print_pool_points_of("loadrawdata", "Log2");
+    // dataflow.print_pool_points_of("Log2", "Air");
 }
 
 // fn print_pipeline(pipeline: &StatusPipeLine) {
@@ -146,7 +198,7 @@ fn next_ready_node(status: &Status) -> Option<String> {
     let mut best: Option<(i32, String)> = None;
     for (name, index) in status.pipeline.pipelinehash.iter() {
         let node = &status.pipeline.nodes[*index];
-        if node.sleeping || name == "NULL" {
+        if node.sleeping || node.running || name == "NULL" {
             continue;
         }
         match &best {

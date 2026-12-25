@@ -9,6 +9,7 @@ pub(crate) fn aircorrprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow, sta
 
 pub(crate) fn aircorrrun(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut CurrentStatus) {
     crate::recon::pipelinelib::nodestep::run_donothing_node(dataflow, prmflow, status);
+    status.jobrunning = false;
 }
 
 #[derive(Debug, Clone, Default)]
