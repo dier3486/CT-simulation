@@ -388,9 +388,12 @@ pub fn defaultprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow, status: &m
     // to check the askings by previous node
     // if asking ..
     if let Some(prevask) = prevask.as_ref() {
-        // circulte asking
+        // circulte asking — do not copy first-node input circulate onto later pools
         if let Some(prev_currcirculte) = prevask.currcirculte {
-            pipeprm.currcirculte = Some(pipeprm.currcirculte.unwrap() | prev_currcirculte);
+            let prevprev = status.pipeline.get_prev_nodename(&prevnode);
+            if prevprev != "NULL" {
+                pipeprm.currcirculte = Some(pipeprm.currcirculte.unwrap() | prev_currcirculte);
+            }
         }
         // else just keep the initial value
 
@@ -523,6 +526,12 @@ pub fn defaultprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow, status: &m
     // pool circulatemode
     if pipeprm.currcirculte.is_some() {
         prevnodepool.circulatemode = pipeprm.currcirculte.unwrap();
+    }
+    // first-node input PipePool(nodename, nodename): never recycle, ends stay Inf
+    if prevnode == "NULL" {
+        prevnodepool.recylestrategy = 0;
+        prevnodepool.WriteEnd = n32::INFINITY;
+        prevnodepool.ReadEnd = n32::INFINITY;
     }
     // poolsize
     if pipeprm.currpoolsize.is_finite() {

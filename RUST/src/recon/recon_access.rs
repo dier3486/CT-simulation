@@ -57,8 +57,10 @@ pub fn recon_access(mut dataflow: Arc<Dataflow>, mut prmflow: Arc<Prmflow>, stat
     let mut threadpool = ThreadPool::new(maxthreads);
     let mut dispatched = vec![false; maxthreads];
     let mut job_t0: Vec<Option<Instant>> = vec![None; maxthreads];
+    let mut pending_recycle: Vec<(String, String)> = Vec::new();
 
     loop {
+        flush_pending_recycle(&dataflow, status, &mut pending_recycle);
         let mut any_busy = false;
         for i in 0..maxthreads {
             let Ok(job) = status.currentjob[i].try_lock() else {
@@ -86,13 +88,19 @@ pub fn recon_access(mut dataflow: Arc<Dataflow>, mut prmflow: Arc<Prmflow>, stat
                 .map(|t0| t0.elapsed().as_secs_f32() * 1000.0)
                 .unwrap_or(0.0);
             if matches!(status.jobdone, 1 | 2 | 4 | 5) {
-                crate::recon::pipelinelib::nodestep::recycle_node_pool(&dataflow, status);
+                try_recycle_node_inputs(&dataflow, status, &mut pending_recycle);
             }
             if pipelineconsole(status, timecost) {
+                dataflow.print_pool_points_of("loadrawdata", "loadrawdata");
+                dataflow.print_pool_points_of("loadrawdata", "Log2");
+                dataflow.print_pool_points_of("Log2", "Air");
+                dataflow.print_pool_points_of("Air", "Reference");
+                dataflow.print_pool_points_of("Reference", "pipelinestuck");
                 threadpool.stop();
                 return;
             }
         }
+        flush_pending_recycle(&dataflow, status, &mut pending_recycle);
 
         for i in 0..maxthreads {
             if dispatched[i] {
@@ -147,6 +155,9 @@ pub fn recon_access(mut dataflow: Arc<Dataflow>, mut prmflow: Arc<Prmflow>, stat
             });
         }
 
+        if !pending_recycle.is_empty() {
+            any_busy = true;
+        }
         if !any_busy && next_ready_node(status).is_none() {
             status.seriesdone = true;
             break;
@@ -157,9 +168,9 @@ pub fn recon_access(mut dataflow: Arc<Dataflow>, mut prmflow: Arc<Prmflow>, stat
     }
     threadpool.stop();
 
-    // dataflow.print_pool_points_of("loadrawdata", "loadrawdata");
-    // dataflow.print_pool_points_of("loadrawdata", "Log2");
-    // dataflow.print_pool_points_of("Log2", "Air");
+    dataflow.print_pool_points_of("loadrawdata", "loadrawdata");
+    dataflow.print_pool_points_of("loadrawdata", "Log2");
+    dataflow.print_pool_points_of("Log2", "Air");
 }
 
 // fn print_pipeline(pipeline: &StatusPipeLine) {
@@ -194,12 +205,99 @@ fn js_member_summary(value: &Value) -> String {
     }
 }
 
+fn node_is_running(status: &Status, name: &str) -> bool {
+    status
+        .pipeline
+        .pipelinehash
+        .get(name)
+        .map(|index| status.pipeline.nodes[*index].running)
+        .unwrap_or(false)
+}
+
+fn writer_idle(status: &Status, writer: &str, reader: &str) -> bool {
+    writer == reader || !node_is_running(status, writer)
+}
+
+fn set_recyclewaiting(status: &mut Status, names: &[String], waiting: bool) {
+    for name in names {
+        if let Some(index) = status.pipeline.pipelinehash.get(name).copied() {
+            status.pipeline.nodes[index].recyclewaiting = waiting;
+        }
+    }
+}
+
+fn enqueue_pending(pending: &mut Vec<(String, String)>, key: (String, String)) {
+    if !pending.iter().any(|k| *k == key) {
+        pending.push(key);
+    }
+}
+
+fn try_recycle_node_inputs(
+    dataflow: &Dataflow,
+    status: &mut Status,
+    pending: &mut Vec<(String, String)>,
+) {
+    let nodename = status.nodename.clone();
+    for key in crate::recon::pipelinelib::nodestep::owner_input_keys(dataflow, &nodename) {
+        if writer_idle(status, &key.0, &key.1) {
+            crate::recon::pipelinelib::nodestep::recycle_bound_set(dataflow, &key);
+        } else {
+            let writers = crate::recon::pipelinelib::nodestep::bound_set_writers(dataflow, &key);
+            set_recyclewaiting(status, &writers, true);
+            enqueue_pending(pending, key);
+        }
+    }
+}
+
+fn flush_pending_recycle(
+    dataflow: &Dataflow,
+    status: &mut Status,
+    pending: &mut Vec<(String, String)>,
+) {
+    let mut keep = Vec::new();
+    let mut flushed_writers: Vec<String> = Vec::new();
+    for key in pending.drain(..) {
+        if writer_idle(status, &key.0, &key.1) {
+            let writers = crate::recon::pipelinelib::nodestep::bound_set_writers(dataflow, &key);
+            crate::recon::pipelinelib::nodestep::recycle_bound_set(dataflow, &key);
+            for writer in writers {
+                if !flushed_writers.iter().any(|w| w == &writer) {
+                    flushed_writers.push(writer);
+                }
+            }
+        } else {
+            keep.push(key);
+        }
+    }
+    *pending = keep;
+    for writer in flushed_writers {
+        let still_waiting = pending.iter().any(|key| {
+            crate::recon::pipelinelib::nodestep::bound_set_writers(dataflow, key)
+                .iter()
+                .any(|w| w == &writer)
+        });
+        if !still_waiting {
+            set_recyclewaiting(status, &[writer], false);
+        }
+    }
+}
+
 fn next_ready_node(status: &Status) -> Option<String> {
     let mut best: Option<(i32, String)> = None;
     for (name, index) in status.pipeline.pipelinehash.iter() {
         let node = &status.pipeline.nodes[*index];
-        if node.sleeping || node.running || name == "NULL" {
+        if node.sleeping || node.running || node.recyclewaiting || name == "NULL" {
             continue;
+        }
+        // let a jobdone=6 writer retry before its consumer runs (avoids empty pass / 3+6)
+        let prevname = &node.prevnode;
+        if prevname != "NULL" {
+            if let Some(prev_index) = status.pipeline.pipelinehash.get(prevname).copied() {
+                let prev = &status.pipeline.nodes[prev_index];
+                if prev.jobdone == 6 && !prev.sleeping && !prev.running && !prev.recyclewaiting {
+                    continue;
+                }
+            }
         }
         match &best {
             Some((priority, _)) if node.priority <= *priority => {}
@@ -389,7 +487,9 @@ impl StatusPipeLine {
     fn check_stuck(&mut self, index: usize) -> bool {
         let prevnode = self.nodes[index].prevnode.clone();
         if let Some(prevnode_index) = self.pipelinehash.get(&prevnode).copied() {
-            if self.nodes[prevnode_index].jobdone == 6 {
+            let prev = &self.nodes[prevnode_index];
+            // parallel: prev jobdone=6 is stale if it is still running or waiting recycle
+            if prev.jobdone == 6 && !prev.running && !prev.recyclewaiting {
                 return true;
             }
         } else {

@@ -473,7 +473,8 @@ impl PipePool {
         }
         let n = size as usize;
 
-        if self.circulatemode {
+        // first-node input (recylestrategy=0) keeps WriteEnd/ReadEnd at Inf
+        if self.circulatemode && self.recylestrategy != 0 {
             self.WriteEnd = self.poolsize;
             self.ReadEnd = self.poolsize;
         }
@@ -751,6 +752,7 @@ struct StatusNode {
     pipeline_onoff: bool,
     prepared: bool,
     running: bool,
+    recyclewaiting: bool,
     destroyed: bool,
     jobdone: usize,
     walltime: f32,

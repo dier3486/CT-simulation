@@ -104,7 +104,7 @@ pub(crate) fn loadrawdataprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow,
         pipeprm.currpoolsize = n32::ZERO;
     }
     // set outputmaxlimit = 128 (to be configure)
-    pipeprm.outputmaxlimit = n32::new(128);
+    pipeprm.outputmaxlimit = n32::new(512);
     // first-node pool (loadrawdata, loadrawdata) is file-backed; keep it circulating
     pipeprm.currcirculte = Some(true);
 
@@ -122,6 +122,8 @@ pub(crate) fn loadrawdataprepare(dataflow: &mut Dataflow, prmflow: &mut Prmflow,
         Npixel: npixel,
         Nslice: nslice,
     };
+
+    println!("loadrawdataprepare: prmflow.raw: {:#?}", prmflow.raw);
 
     dataflow.bufferresource.insert(
         nodename,
@@ -201,7 +203,8 @@ fn loadrawdatarun_inner(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut Cur
             return;
         }
     };
-    let availnumber = file_size as usize / viewbytes;
+    let totalviews = file_size as usize / viewbytes.max(1);
+    let availnumber = totalviews.saturating_sub(filereadpoint);
 
     // hidden node: next pool, shot start, carry node
     // nextnode is set in recon_access
@@ -232,6 +235,9 @@ fn loadrawdatarun_inner(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut Cur
         .and_then(|n| n.pipelineprm())
         .map(|p| n32_i32(p.outputmaxlimit))
         .unwrap_or(i32::MAX);
+
+    dataflow.print_pool_points_of("loadrawdata", "loadrawdata");
+    dataflow.print_pool_points_of("loadrawdata", "Log2");
 
     let mut writenum = 0usize;
     if let (Some(curr_arc), Some(next_arc)) = (curr_arc, next_arc) {
@@ -376,6 +382,25 @@ fn loadrawdatarun_inner(dataflow: &Dataflow, prmflow: &Prmflow, status: &mut Cur
     // info!("availnumber: {}", availnumber);
 
     if writenum == 0 && availnumber > 0 {
+        if let Some(next_arc) = dataflow
+            .pipepool
+            .get(&(nodename.clone(), nextnode.clone()))
+            .and_then(|p| p.first())
+        {
+            let p = next_arc.lock().unwrap();
+            info!(
+                "[loadrawdata] jobdone=6 fileavail={} writenum=0 WriteStuck={} space={} WP={} WE={} RP={} AP={} poolsize={} isshotstart={}",
+                availnumber,
+                p.WriteStuck,
+                pool_space_left(&p),
+                n32_i32(p.WritePoint),
+                n32_i32(p.WriteEnd),
+                n32_i32(p.ReadPoint),
+                n32_i32(p.AvailPoint),
+                n32_i32(p.poolsize),
+                p.isshotstart
+            );
+        }
         status.jobdone = 6;
     } else if writenum < availnumber {
         status.jobdone = 2;

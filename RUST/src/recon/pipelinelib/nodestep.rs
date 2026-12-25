@@ -292,6 +292,14 @@ fn poolpriostep(
             status.pipeline.writenumber = 0;
             status.pipeline.newAvail = 0;
             status.jobdone = 6;
+            info!(
+                "[{}] priostep jobdone=6 next WriteStuck WP={} WE={} RP={} AP={}",
+                status.nodename,
+                n32_i32(next.WritePoint),
+                n32_i32(next.WriteEnd),
+                n32_i32(currpool.ReadPoint),
+                n32_i32(currpool.AvailPoint)
+            );
             return;
         }
     }
@@ -544,6 +552,20 @@ fn poolpriostep(
         let viewcommon = n32_i32(pipeprm.viewcommon).max(1);
         let curr_avail_common = (curr_avail / viewcommon) * viewcommon;
         status.jobdone = if curr_avail_common < status.pipeline.minlimit { 3 } else { 6 };
+        info!(
+            "[{}] priostep jobdone={} curr_avail={} n={} minlimit={} ishotend1={} nextWriteStuck={} WP={} WE={} RP={} AP={}",
+            status.nodename,
+            status.jobdone,
+            curr_avail,
+            n,
+            status.pipeline.minlimit,
+            ishotend1,
+            nextpool.as_deref().map(|p| p.WriteStuck).unwrap_or(false),
+            nextpool.as_deref().map(|p| n32_i32(p.WritePoint)).unwrap_or(0),
+            nextpool.as_deref().map(|p| n32_i32(p.WriteEnd)).unwrap_or(0),
+            n32_i32(currpool.ReadPoint),
+            n32_i32(currpool.AvailPoint)
+        );
         return;
     }
 
@@ -962,6 +984,19 @@ fn sub_point(point: n32, n: i32) -> n32 {
     }
 }
 
+fn shift_pool_points(pool: &mut PipePool, removenumber: i32) {
+    if removenumber <= 0 {
+        return;
+    }
+    pool.ReadPoint = sub_point(pool.ReadPoint, removenumber);
+    pool.ReadStart = sub_point(pool.ReadStart, removenumber);
+    pool.ReadEnd = sub_point(pool.ReadEnd, removenumber);
+    pool.WritePoint = sub_point(pool.WritePoint, removenumber);
+    pool.WriteStart = sub_point(pool.WriteStart, removenumber);
+    pool.WriteEnd = sub_point(pool.WriteEnd, removenumber);
+    pool.AvailPoint = sub_point(pool.AvailPoint, removenumber);
+}
+
 fn shift_pool_data(pool: &mut PipePool, removenumber: i32) {
     if removenumber <= 0 {
         return;
@@ -1000,45 +1035,45 @@ fn shift_pool_data(pool: &mut PipePool, removenumber: i32) {
     }
 }
 
-pub(crate) fn recycle_node_pool(dataflow: &Dataflow, status: &Status) {
-    let nodename = status.nodename.clone();
-    let key = pool_key(&nodename, &status.pipeline, true);
-    let Some(pool_arc) = pool_arc(dataflow, &key) else {
-        return;
-    };
-    let mut pool = pool_arc.lock().unwrap();
-    if pool.iscarried {
-        return;
-    }
-
-    if !pool.circulatemode {
+fn poolrecycle(pool: &mut PipePool, forced_remove: Option<i32>, shift_data: bool) -> i32 {
+    let mut removenumber = if pool.circulatemode {
+        0
+    } else {
         match pool.recylestrategy {
-            0 => {}
+            0 => 0,
             1 | 2 => {
-                if pool.recylestrategy == 1
-                    || n32_i32(pool.WritePoint) >= n32_i32(pool.warningstage)
-                {
-                    let keepbottom = n32_i32(pool.keepbottom).max(0);
-                    let removenumber = (n32_i32(pool.ReadPoint) - keepbottom).max(0);
-                    if removenumber > 0 {
-                        shift_pool_data(&mut pool, removenumber);
-                        pool.ReadPoint = sub_point(pool.ReadPoint, removenumber);
-                        pool.ReadStart = sub_point(pool.ReadStart, removenumber);
-                        pool.ReadEnd = sub_point(pool.ReadEnd, removenumber);
-                        pool.WritePoint = sub_point(pool.WritePoint, removenumber);
-                        pool.WriteStart = sub_point(pool.WriteStart, removenumber);
-                        pool.WriteEnd = sub_point(pool.WriteEnd, removenumber);
-                        pool.AvailPoint = sub_point(pool.AvailPoint, removenumber);
-                    }
+                let do_it = pool.recylestrategy == 1
+                    || n32_i32(pool.WritePoint) >= n32_i32(pool.warningstage);
+                if do_it {
+                    forced_remove.unwrap_or_else(|| {
+                        let keepbottom = n32_i32(pool.keepbottom).max(0);
+                        (n32_i32(pool.ReadPoint) - keepbottom).max(0)
+                    })
+                } else {
+                    0
                 }
             }
-            _ => {}
+            _ => 0,
         }
+    };
+    if removenumber > 0 {
+        if shift_data {
+            shift_pool_data(pool, removenumber);
+        }
+        shift_pool_points(pool, removenumber);
     }
 
     let avail_number = n32_i32(pool.AvailPoint) - n32_i32(pool.ReadPoint) + 1;
     if pool.WriteStuck && avail_number == 0 {
         pool.WriteStuck = false;
+        if pool.circulatemode {
+            let poolsize = n32_i32(pool.poolsize).max(1);
+            let orig_read = n32_i32(pool.ReadPoint);
+            let new_read = (orig_read - 1).rem_euclid(poolsize);
+            pool.ReadPoint = i32_n32(new_read);
+            pool.WritePoint = i32_n32(n32_i32(pool.WritePoint) + new_read - orig_read);
+            removenumber = poolsize;
+        }
         if pool.ReadEnd.is_finite() {
             pool.ReadEnd = n32::INFINITY;
         }
@@ -1047,9 +1082,79 @@ pub(crate) fn recycle_node_pool(dataflow: &Dataflow, status: &Status) {
             pool.WriteEnd = n32::INFINITY;
         }
         pool.WriteStart = pool.WritePoint;
+        if shift_data {
+            shift_pool_data(pool, n32_i32(pool.poolsize).max(0));
+        }
         pool.AvailPoint = i32_n32(n32_i32(pool.ReadPoint) - 1);
         pool.isshotstart = true;
         pool.recycled = true;
+    }
+    removenumber
+}
+
+pub(crate) fn owner_input_keys(dataflow: &Dataflow, nodename: &str) -> Vec<(String, String)> {
+    let mut keys: Vec<_> = dataflow
+        .pipepool
+        .keys()
+        .filter(|(_, read)| read == nodename)
+        .cloned()
+        .collect();
+    keys.sort();
+    keys.into_iter()
+        .filter(|key| {
+            let Some(arc) = pool_arc(dataflow, key) else {
+                return false;
+            };
+            match arc.lock() {
+                Ok(pool) => !pool.iscarried,
+                Err(_) => false,
+            }
+        })
+        .collect()
+}
+
+pub(crate) fn bound_set_writers(dataflow: &Dataflow, key: &(String, String)) -> Vec<String> {
+    let mut writers = vec![key.0.clone()];
+    let Some(arc) = pool_arc(dataflow, key) else {
+        return writers;
+    };
+    let pool = arc.lock().unwrap();
+    for carry in &pool.carriages {
+        if !carry.0.is_empty() && !writers.iter().any(|w| w == &carry.0) {
+            writers.push(carry.0.clone());
+        }
+    }
+    writers
+}
+
+pub(crate) fn recycle_bound_set(dataflow: &Dataflow, key: &(String, String)) {
+    let Some(owner_arc) = pool_arc(dataflow, key) else {
+        return;
+    };
+    let (removenumber, carriages) = {
+        let mut owner = owner_arc.lock().unwrap();
+        if owner.iscarried {
+            return;
+        }
+        let removenumber = poolrecycle(&mut owner, None, true);
+        (removenumber, owner.carriages.clone())
+    };
+    for carry in carriages {
+        let carry_key = (carry.0.clone(), carry.1.clone());
+        let Some(pools) = dataflow.pipepool.get(&carry_key) else {
+            continue;
+        };
+        let Some(arc) = pools.get(carry.2).cloned().or_else(|| pools.first().cloned()) else {
+            continue;
+        };
+        let mut pool = arc.lock().unwrap();
+        poolrecycle(&mut pool, Some(removenumber), false);
+    }
+}
+
+pub(crate) fn recycle_node_pool(dataflow: &Dataflow, status: &Status) {
+    for key in owner_input_keys(dataflow, &status.nodename) {
+        recycle_bound_set(dataflow, &key);
     }
 }
 
